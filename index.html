@@ -467,7 +467,7 @@ body.largetext{zoom:1.125}
   <div class="panel">
     <div class="kicker" style="justify-content:space-between;color:var(--gold)"><span>Leaderboard</span><span id="bLive"></span></div>
     <h2 id="bTitle">Today's expedition</h2>
-    <div class="tabs" id="bTabs"><button data-t="today" class="on">Today</button><button data-t="yest">Yesterday</button><button data-t="week">This week</button><button data-t="league">League</button><button data-t="xp">All-time</button><button data-t="modes">Mode records</button></div><select id="bMode" class="hidden" aria-label="Which record" style="height:44px;border-radius:12px;border:1px solid var(--line);background:#1b2129;color:var(--ink);font:600 14px Inter,sans-serif;padding:0 12px;margin:-4px 0 12px"><option value="storm">Storm: most correct in 90 seconds</option><option value="pin">Pinpoint: best round</option><option value="gauge">Gauge: best round</option><option value="globe">Countries found</option><option value="lives">Lives found</option><option value="table">Elements found</option><option value="melody">Melodies found</option><option value="chrono">Chronology moments placed</option></select>
+    <div class="tabs" id="bTabs"><button data-t="today" class="on">Today</button><button data-t="yest">Yesterday</button><button data-t="week">This week</button><button data-t="league">League</button><button data-t="xp">All-time</button><button data-t="modes">Modes</button></div><select id="bMode" class="hidden" aria-label="Which record" style="height:44px;border-radius:12px;border:1px solid var(--line);background:#1b2129;color:var(--ink);font:600 14px Inter,sans-serif;padding:0 12px;margin:-4px 0 12px"><option value="storm">Storm: most correct in 90 seconds</option><option value="pin">Pinpoint: best round</option><option value="gauge">Gauge: best round</option><option value="globe">Countries found</option><option value="lives">Lives found</option><option value="table">Elements found</option><option value="melody">Melodies found</option><option value="chrono">Chronology moments placed</option></select><div class="seg hidden" id="bSpan" style="margin:-4px 0 12px;width:max-content"><button data-s="d">Today</button><button data-s="m">All-time</button></div>
     <div class="lb" id="lb"></div>
     <p class="small" id="bNote"></p>
     <div class="handle hidden" id="bHandle"><input id="hIn" maxlength="24" placeholder="Change your name on the board" aria-label="Your name on the board"><button class="btn" id="hSave">Save name</button></div>
@@ -1367,7 +1367,7 @@ function submit(x){const pz=G.pz;if(!pz||pz.done||!x||pz.guesses.some(g=>g.x===x
   if(m==='melody'&&!pz.done)setTimeout(()=>playMelody(),350);if(m==='melody'&&pz.done)setTimeout(()=>playMelody(),700)}
 function finishMap(){const pz=G.pz;let s=pz.won?BASE[pz.guesses.length-1]:Math.round(45*Math.max(0,...pz.guesses.map(g=>g.p)));
   if(pz.wagerUsed!==null)s+=pz.wagerUsed?15:-10;s=Math.max(0,s);if(pz.purple)s=Math.round(s*1.2);pz.pts=s;
-  if(pz.won)store.solved[pz.mode][pz.a.n]=1;learn(pz.mode,pz.a.n);
+  if(pz.won){store.solved[pz.mode][pz.a.n]=1;noteToday(pz.mode,1,true)}learn(pz.mode,pz.a.n);
   const run=G.run;run.total+=s;run.results.push({m:pz.mode,pts:s,won:pz.won,seq:pz.guesses.map(g=>g.p),wager:pz.wagerUsed});
   if(pz.mode==='globe'||pz.mode==='lives')G.rotT={lat:pz.a.lat,lon:pz.a.lon};save();hud();postMap(pz,s)}
 function renderSide(keepFocus){const pz=G.pz,m=pz.mode,a=pz.a,M=MAPS[m],ns=cluesShown();
@@ -1466,7 +1466,7 @@ function nextStormQ(){S.q=stormQ(S.r);$('sQ').textContent=S.q.prompt;$('sOpts').
     if(right){S.score++;S.combo++;SND.storm(true,S.combo);tone(660+Math.min(12,S.combo)*40,.12,'triangle',.06);if(S.combo%5===0){S.t+=3;tone(1320,.2,'sine',.05,.05)}}else{S.combo=0;S.t-=5;SND.storm(false);tone(180,.2,'sawtooth',.04);b.classList.add('bad');$('sInfo').textContent=`Missed: "${S.q.prompt}" The answer was ${S.q.ans}.${S.q.fact?' '+S.q.fact:''}`}
     $('sCombo').textContent=`${S.score} correct${S.combo>1?` · combo ${S.combo}`:''}`;setTimeout(nextStormQ,right?60:1400)})}
 function stormTick(){if(!S.on)return;const n=performance.now();S.t-=(n-S.last)/1000;S.last=n;$('sTime').style.width=Math.max(0,S.t/90*100)+'%';
-  if(S.t<=0){S.on=false;const nb=S.score>(store.stormBest||0);if(nb){store.stormBest=S.score;save()}if(S.score>=15)award('storm15');if(S.score>=30)award('storm30');addXP(S.score*4);pushPlayer();if(nb&&S.score>=5)celebrate(true);$('sQ').textContent=`${S.score} correct${nb?': a new best!':''}`;$('sOpts').innerHTML='';$('sInfo').textContent=`Best: ${store.stormBest||S.score}. Every question draws on the same pool as the maps, so Storm is quick revision.`;$('sAgain').classList.remove('hidden');sfxWin();renderModeBoard('storm',$('sBoard'),true);stormDuelEnd();return}
+  if(S.t<=0){S.on=false;noteToday('storm',S.score);const nb=S.score>(store.stormBest||0);if(nb){store.stormBest=S.score;save()}if(S.score>=15)award('storm15');if(S.score>=30)award('storm30');addXP(S.score*4);pushPlayer();if(nb&&S.score>=5)celebrate(true);$('sQ').textContent=`${S.score} correct${nb?': a new best!':''}`;$('sOpts').innerHTML='';$('sInfo').textContent=`Best: ${store.stormBest||S.score}. Every question draws on the same pool as the maps, so Storm is quick revision.`;$('sAgain').classList.remove('hidden');sfxWin();renderModeBoard('storm',$('sBoard'),true);stormDuelEnd();return}
   requestAnimationFrame(stormTick)}
 
 /* ---------- periodic table ---------- */
@@ -1587,7 +1587,7 @@ const sfxGuess=p=>SND.pluck(p);
 const sfxWin=()=>SND.win();
 const sfxLose=()=>SND.lose();
 function stopAudio(){stopRec();activeNodes.forEach(o=>{try{o.stop()}catch(e){}});activeNodes=[];G.play=null}
-function playMelody(){stopRec();playMelodyR().then(ok=>{if(!ok)playMelodyS()})}
+function playMelody(){ensureAudio();stopRec();if(!playMelodyNow())playMelodyS()}
 
 /* ---------- wiring ---------- */
 $('modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;ensureAudio();const m=b.dataset.m;if(m==='storm')return startStorm();G.run=null;startPractice(m)};
@@ -1641,12 +1641,13 @@ function pushPlayer(){if(!store.claimed||store.claimed!==String(store.handle||''
   NET.q=NET.q.then(async()=>{
     for(const [d,v] of Object.entries(store.dayInfo)){if(store.posted[d]||dayDiff(d,today)>1)continue;try{const ok=await rpc('submit_day',{p_name:store.handle,p_token:store.token,p_day:d,p_score:Math.round(v.s),p_max:Math.round(v.max||430),p_grades:String(v.g||'').slice(0,12),p_rank:String(v.rk||'').slice(0,24)});if(ok){store.posted[d]=1;try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}}catch(e){}}
     const mm=myModes();store.modePosted=store.modePosted||{};for(const k of MODE_KEYS){const v=Math.round(mm[k]||0);if(v>0&&v>(store.modePosted[k]||0)){try{const ok=await rpc('submit_mode',{p_name:store.handle,p_token:store.token,p_mode:k,p_score:v});if(ok){store.modePosted[k]=v;try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}}catch(e){}}}
+    {const td=myToday();if(!store.tdPosted||store.tdPosted.d!==today)store.tdPosted={d:today,m:{}};for(const[k,v]of Object.entries(td)){const r=Math.round(v);if(r>0&&r>(store.tdPosted.m[k]||0)){try{const ok=await rpc('submit_mode',{p_name:store.handle,p_token:store.token,p_mode:k+'@'+today,p_score:r});if(ok){store.tdPosted.m[k]=r;try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}}catch(e){}}}}
     if(key!==NET.lastPush){try{await rpc('update_player',{p_name:store.handle,p_token:store.token,p_xp:Math.round(b.xp),p_level:b.lv,p_storm:Math.round(b.storm),p_streak:b.streak,p_medals:b.medals});NET.lastPush=key}catch(e){}}
   }).then(()=>refreshBoard()).catch(()=>{})}
 const yest=ds(new Date(Date.now()-864e5));
 const metric={today:p=>p.days&&p.days[today]?p.days[today].s:0,yest:p=>p.days&&p.days[yest]?p.days[yest].s:0,week:p=>Object.entries(p.days||{}).reduce((s,[d,v])=>s+(d>=WEEK0&&d<=today?v.s||0:0),0),xp:p=>p.xp||0,storm:p=>p.storm||0};for(const k of ['storm','pin','gauge','globe','lives','table','melody','chrono'])metric['m:'+k]=p=>Math.max(p.modes&&p.modes[k]||0,k==='storm'?p.storm||0:0);
 let modeSel='storm';
-function boardRows(tab){const ps=NET.players.slice();if(NET.uid){const i=ps.findIndex(p=>p.id===NET.uid),mine={id:NET.uid,...playerBody()};if(i>=0)ps[i]=mine;else ps.push(mine)}
+function boardRows(tab){const ps=NET.players.slice();if(NET.uid){const i=ps.findIndex(p=>p.id===NET.uid),mine={id:NET.uid,...playerBody(),mday:myToday()};if(i>=0)ps[i]=mine;else ps.push(mine)}
   return ps.map(p=>({p,v:Number(metric[tab](p))||0})).filter(r=>r.v>0).sort((a,b)=>b.v-a.v)}
 function todayScores(){return boardRows('today').map(r=>({id:r.p.id,s:r.v}))}
 function myTodayPos(){if(!NET.ready||!store.dayInfo[today])return null;const i=todayScores().findIndex(r=>r.id===NET.uid);return i>=0?'#'+(i+1):null}
@@ -1654,8 +1655,8 @@ const nameOf=p=>(typeof p.h==='string'&&p.h.trim())||NET.names[p.id]||(p.id===NE
 async function resolveNames(){return;const ids=NET.players.map(p=>p.id).filter(id=>!NET.names[id]);if(!ids.length)return;try{const ps=await NET.user.profiles(ids);for(const id of ids)NET.names[id]=(ps&&ps[id]&&ps[id].name)||'';renderBoard()}catch(e){}}
 function openBoard(){hideScreens();$('board').classList.remove('hidden');renderBoard()}
 function renderBoard(){if($('board').classList.contains('hidden'))return;const tab=NET.tab;
-  document.querySelectorAll('#bTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab||(b.dataset.t==='modes'&&tab.startsWith('m:'))));$('bMode').classList.toggle('hidden',!tab.startsWith('m:'));if(tab.startsWith('m:'))$('bMode').value=tab.slice(2);
-  $('bTitle').textContent={yest:`Yesterday's expedition · #${dayNum-1}`,today:`Today's expedition · #${dayNum}`,week:'This week · '+weekLeft(),xp:'All-time XP',storm:'Storm records'}[tab]||{storm:'Storm record',pin:'Pinpoint record',gauge:'Gauge record',globe:'Most countries found',lives:'Most lives found',table:'Most elements found',melody:'Most melodies found',chrono:'Most moments placed'}[tab.slice(2)];
+  document.querySelectorAll('#bTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab||(b.dataset.t==='modes'&&/^[md]:/.test(tab))));const isMd=/^[md]:/.test(tab);$('bMode').classList.toggle('hidden',!isMd);$('bSpan').classList.toggle('hidden',!isMd);if(isMd){$('bMode').value=tab.slice(2);$('bSpan').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===tab[0]))}
+  $('bTitle').textContent={yest:`Yesterday's expedition · #${dayNum-1}`,today:`Today's expedition · #${dayNum}`,week:'This week · '+weekLeft(),xp:'All-time XP',storm:'Storm records'}[tab]||{storm:'Storm record',pin:'Pinpoint record',gauge:'Gauge record',globe:'Most countries found',lives:'Most lives found',table:'Most elements found',melody:'Most melodies found',chrono:'Most moments placed'}[tab.slice(2)];if(tab.startsWith('d:'))$('bTitle').textContent=`${MAPS[tab.slice(2)]?MAPS[tab.slice(2)].label:'Storm'} · today`;
   $('bLive').innerHTML=NET.ready?'<span class="live"><i></i>Live</span>':'';
   if(!NET.db){$('lb').innerHTML=`<div class="lbr me"><div class="pos">–</div><div class="nm">You<small>Level ${lvlOf(store.xp)} · ${esc(titleOf(lvlOf(store.xp)))}</small></div><div class="gr">${esc(store.dayInfo[today]?store.dayInfo[today].g:'')}</div><div class="sc">${Number(metric[tab]({id:'me',...playerBody()}))||0}</div></div>`;
     $('bNote').textContent='The shared board needs this page open in Claude while signed in. Until then your own records show here.';$('bHandle').classList.add('hidden');return}
@@ -1673,10 +1674,10 @@ function renderVs(){const el=$('fVs');if(!NET.ready||!store.dayInfo[today]||G.ru
   el.classList.remove('hidden');el.innerHTML=n>1?`You're <b>#${i+1} of ${n}</b> on today's board${i===0?'. Top of the board!':`, ${sc[0].s-sc[i].s} points behind the leader`}. You beat <b>${n-1-i}</b> of the other explorers.`:'You\'re <b>first on today\'s board</b>. Share the page and see who can beat you.';
   if(i===0&&n>1)award('top1')}
 async function refreshBoard(){try{const since=LAUNCH;
-    const [ps,ds_,ms]=await Promise.all([api('players?select=name,xp,level,storm_best,streak,medals&order=xp.desc&limit=500'),api(`daily_scores?select=name,day,score,max_score,grades,rank&day=gte.${since}&limit=5000`),api('mode_scores?select=name,mode,score&limit=5000').catch(()=>[])]);
+    const [ps,ds_,ms]=await Promise.all([api('players?select=name,xp,level,storm_best,streak,medals&order=xp.desc&limit=500'),api(`daily_scores?select=name,day,score,max_score,grades,rank&day=gte.${since}&limit=5000`),api('mode_scores?select=name,mode,score&limit=5000&or='+encodeURIComponent(`(mode.not.like.*@*,mode.like.*@${today})`)+'').catch(()=>[])]);
     const map={};for(const p of ps||[])map[p.name.toLowerCase()]={id:p.name.toLowerCase(),h:p.name,xp:p.xp,lv:p.level,storm:p.storm_best,streak:p.streak,medals:p.medals,days:{}};
     for(const d of ds_||[]){const k=d.name.toLowerCase();if(!map[k])map[k]={id:k,h:d.name,days:{}};map[k].days[d.day]={s:d.score,max:d.max_score,g:d.grades,rk:d.rank}}
-    for(const m of ms||[]){const k=m.name.toLowerCase();if(map[k]){map[k].modes=map[k].modes||{};map[k].modes[m.mode]=m.score}}
+    for(const m of ms||[]){const k=m.name.toLowerCase();if(!map[k])continue;if(String(m.mode).includes('@')){const[mm,dd]=String(m.mode).split('@');if(dd===today){map[k].mday=map[k].mday||{};map[k].mday[mm]=m.score}}else{map[k].modes=map[k].modes||{};map[k].modes[m.mode]=m.score}}
     const fresh=Object.values(map);
     if(NET.ready)for(const p of fresh){if(p.id===NET.uid)continue;const v=p.days[today];const was=NET.players.find(q=>q.id===p.id);const wv=was&&was.days&&was.days[today];if(v&&(!wv||wv.s!==v.s))toast(`${nameOf(p)} finished today's expedition`,`${Number(v.s)||0} points · ${String(v.g||'')}`,'⚑')}
     NET.players=fresh;NET.ready=true;NET.err=false;renderModeBoard();if(!$('final').classList.contains('hidden'))renderStand();if(!$('menu').classList.contains('hidden'))menuExtras();if(!$('final').classList.contains('hidden'))renderMini();renderBoard();if(!$('menu').classList.contains('hidden'))menu()}
@@ -1686,8 +1687,8 @@ async function initNet(){if(store.claimed&&store.claimed===String(store.handle||
   await refreshBoard();pushPlayer();
   setInterval(()=>{if(document.visibilityState==='visible')refreshBoard()},45000)}
 $('boardBtn').onclick=openBoard;$('boardBtn2').onclick=openBoard;$('fBoard').onclick=openBoard;$('bBack').onclick=()=>{hideScreens();menu()};
-$('bTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;NET.tab=b.dataset.t==='modes'?'m:'+modeSel:b.dataset.t;renderBoard()};
-$('bMode').onchange=()=>{modeSel=$('bMode').value;NET.tab='m:'+modeSel;renderBoard()};
+$('bTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;NET.tab=b.dataset.t==='modes'?'d:'+modeSel:b.dataset.t;renderBoard()};
+$('bMode').onchange=()=>{modeSel=$('bMode').value;NET.tab=(NET.tab.startsWith('m:')?'m:':'d:')+modeSel;renderBoard()};
 $('nSave').onclick=async()=>{const v=$('nIn').value.trim().slice(0,24);if(v.length<2){$('nIn').focus();return}$('nSave').disabled=true;const r=await claimName(v);$('nSave').disabled=false;
   if(r==='taken'){toast('That name is taken','Try another explorer name.','⚑');$('nIn').select();return}
   if(r==='offline'){store.handle=v;save();toast(`Welcome, ${v}`,'The board is offline right now; your name will be claimed when it reconnects.','⚑')}else toast(`Welcome, ${v}`,'Your name is on the leaderboard.','⚑');
@@ -1754,7 +1755,7 @@ function lockPin(){const pz=G.pz,t=pz.items[pz.i];if(!pz.pin)return;ensureAudio(
   p>=80?sfxWin():sfxGuess(p/100);if(d<50){award('pin50');celebrate(false)}renderPin()}
 function nextPin(){const pz=G.pz;if(pz.i<4){pz.i++;pz.pin=null;pz.revealed=false;setZoom(1);const t=pz.items[pz.i];G.rotT={lat:Math.max(-40,Math.min(50,t.lat*.3+15)),lon:t.lon+(Math.random()-.5)*140};renderPin();return}
   let s=Math.round(pz.res.reduce((a,r)=>a+r.p,0)/5);if(pz.purple)s=Math.round(s*1.2);pz.pts=s;pz.done=true;
-  G.run.total+=s;G.run.results.push({m:'pin',pts:s,won:false,seq:pz.res.map(r=>r.p/100)});store.skillBest=store.skillBest||{};store.skillBest.pin=Math.max(store.skillBest.pin||0,s);
+  G.run.total+=s;G.run.results.push({m:'pin',pts:s,won:false,seq:pz.res.map(r=>r.p/100)});store.skillBest=store.skillBest||{};store.skillBest.pin=Math.max(store.skillBest.pin||0,s);noteToday('pin',s);
   if(s>=90)award('pin90');if(grade(s)==='S')award('sgrade');addXP(s);save();hud();renderPin();if(s>=75)celebrate(true)}
 function drawPins(T,cx,cy,R){const pz=G.pz;const pr=HAS_D3?d3.geoOrthographic().scale(R).translate([cx,cy]).rotate([-G.rot.lon,-G.rot.lat]).clipAngle(90):null,path=pr?d3.geoPath(pr,gx):null;
   const mark=(lat,lon,col,big)=>{const p=proj(lat,lon,cx,cy,R);if(p.v<=0)return;gx.save();gx.globalCompositeOperation='lighter';const g=gx.createRadialGradient(p.x,p.y,0,p.x,p.y,big?22:14);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');gx.fillStyle=g;gx.beginPath();gx.arc(p.x,p.y,big?22:14,0,7);gx.fill();gx.restore();
@@ -1804,7 +1805,7 @@ function renderGauge(){const pz=G.pz,q=pz.qs[pz.i],M=MAPS.gauge,r=pz.res[pz.i];l
 function lockGauge(){const pz=G.pz,q=pz.qs[pz.i];ensureAudio();const v=g2v(q,pz.t),p=Math.max(0,Math.min(100,Math.round(q.score(v))));pz.res[pz.i]={v,p,t:pz.t};pz.revealed=true;pz.t0=performance.now();p>=80?sfxWin():sfxGuess(p/100);if(p>=97)celebrate(false);renderGauge()}
 function nextGauge(){const pz=G.pz;if(pz.i<4){pz.i++;pz.t=.5;pz.revealed=false;renderGauge();return}
   let s=Math.round(pz.res.reduce((a,r)=>a+r.p,0)/5);if(pz.purple)s=Math.round(s*1.2);pz.pts=s;pz.done=true;
-  G.run.total+=s;G.run.results.push({m:'gauge',pts:s,won:false,seq:pz.res.map(r=>r.p/100)});store.skillBest=store.skillBest||{};store.skillBest.gauge=Math.max(store.skillBest.gauge||0,s);
+  G.run.total+=s;G.run.results.push({m:'gauge',pts:s,won:false,seq:pz.res.map(r=>r.p/100)});store.skillBest=store.skillBest||{};store.skillBest.gauge=Math.max(store.skillBest.gauge||0,s);noteToday('gauge',s);
   if(s>=90)award('gauge90');if(grade(s)==='S')award('sgrade');addXP(s);save();hud();renderGauge();if(s>=75)celebrate(true)}
 const gcv=$('gaugeCv'),ggx=gcv.getContext('2d');
 function drawGauge(T){const c=ggx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);const pz=G.pz;if(!pz||pz.mode!=='gauge')return;const q=pz.qs[Math.min(pz.i,4)],r=pz.res[Math.min(pz.i,4)];
@@ -1950,11 +1951,12 @@ new MutationObserver(()=>{[...$('lb').children].forEach((r,i)=>{r.style.animatio
 const SIDE={pz:null,st:''};
 function afterSide(){const pz=G.pz,side=$('side');if(!pz)return;const panel=side.querySelector('.panel');
   const st=`${pz.mode}|${pz.i||0}|${pz.stage||''}|${pz.done?'d':pz.revealed?'r':'o'}`;
-  if(pz!==SIDE.pz){SIDE.pz=pz;SIDE.st=st;if(panel){MO.in(panel,{y:8,d:380});MO.stagger(panel.querySelectorAll('h2,.bigval,.clues li:not(.lock),.mc button,.olist .oitem,.pinres'),{delay:140,step:45,y:8,d:380})}}
+  if(pz!==SIDE.pz){SIDE.pz=pz;SIDE.st=st;afterSideNew(pz);if(panel){MO.in(panel,{y:8,d:380});MO.stagger(panel.querySelectorAll('h2,.bigval,.clues li:not(.lock),.mc button,.olist .oitem,.pinres'),{delay:140,step:45,y:8,d:380})}}
   else if(st!==SIDE.st){const prev=SIDE.st;SIDE.st=st;
     if(/\|[dr]$/.test(st))revealFx(side,pz);
     else if(prev.split('|')[1]!==st.split('|')[1]||prev.split('|')[2]!==st.split('|')[2])MO.stagger(side.querySelectorAll('h2,.bigval,.mc button,.gauge'),{step:50,y:10,d:380})}
   attachPic(side,pz);practiceBoard(side,pz);flipNewRow(side,pz);recCredit(side,pz)}
+function afterSideNew(pz){prefetchMelody(pz)}
 new MutationObserver(afterSide).observe($('side'),{childList:true});
 function revealFx(side,pz){if(calm())return;
   const g=side.querySelector('.reveal .grade')||side.querySelector('.qres .grade');MO.stamp(g,160);
@@ -1995,7 +1997,7 @@ function levelUp(l){toast(`Level ${l} · ${titleOf(l)}`,'A new rank among explor
 
 /* ---------- results sequence + share card ---------- */
 let LASTRUN=null;
-function vfxFinal(run,max,rank){LASTRUN={run,max,rank,results:run.results.slice()};const fs=$('fScore');
+function vfxFinal(run,max,rank){LASTRUN={run,max,rank,results:run.results.slice()};NET.tab='today';const fs=$('fScore');
   if(!calm()){let lastTick=0;fs.innerHTML=`<span id="fNum">0</span><small> / ${max}</small>`;
     MO.count($('fNum'),0,run.total,1400,v=>String(v));setTimeout(()=>SND.chord(run.total/max),1300);
     $('fRows').querySelectorAll('.row').forEach((r,i)=>{MO.in(r,{delay:300+i*120,y:6,d:380});const b=r.querySelector('.bar i');if(b&&b.animate)b.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:700,delay:380+i*120,easing:EASE,fill:'backwards'});if(b)b.style.transformOrigin='left';MO.stamp(r.querySelector('.g'),480+i*90)});
@@ -2035,13 +2037,13 @@ document.addEventListener('pointermove',e=>{const m=e.target.closest&&e.target.c
 /* ---------- instant mode boards after every round ---------- */
 const MODE_UNIT={storm:'correct',pin:'points',gauge:'points',globe:'found',lives:'found',table:'found',melody:'found',chrono:'placed'};
 const MB={k:null,el:null,pulse:false};
-function renderModeBoard(k,el,fresh){if(k){MB.k=k;MB.el=el;MB.pulse=!!fresh}if(!MB.el||!MB.el.isConnected)return;k=MB.k;el=MB.el;const tab='m:'+k,mine=Math.round(Number(metric[tab]({id:'me',...playerBody()}))||0);
+function renderModeBoard(k,el,fresh){if(k){MB.k=k;MB.el=el;MB.pulse=!!fresh;NET.tab='d:'+k;modeSel=k}if(!MB.el||!MB.el.isConnected)return;k=MB.k;el=MB.el;const allb=Math.round(Number(metric['m:'+k]({id:'me',...playerBody()}))||0),tab='d:'+k,mine0=Math.round(Number(metric[tab]({id:'me',...playerBody()}))||0),mine=Math.round(myToday()[k]||0);
   const title={storm:'Storm board',pin:'Pinpoint board',gauge:'Gauge board',globe:'Countries board',lives:'Lives board',table:'Elements board',melody:'Melody board',chrono:'Chronology board'}[k];
-  let h=`<div class="kicker" style="justify-content:space-between;color:var(--gold)"><span>${title}</span>${NET.ready?'<span class="live"><i></i>Live</span>':''}</div>`;
-  if(!store.claimed){h+=`<p class="small" style="margin-top:6px">Your best: <b style="color:var(--ink)">${mine} ${MODE_UNIT[k]}</b>. Choose an explorer name in the menu to join this board.</p>`;el.innerHTML=h;return}
-  if(!NET.ready){h+=`<p class="small" style="margin-top:6px">${NET.err?'The board can\'t be reached right now.':'Loading the board…'} Your best: ${mine} ${MODE_UNIT[k]}.</p>`;el.innerHTML=h;return}
+  let h=`<div class="kicker" style="justify-content:space-between;color:var(--gold)"><span>${title} · today</span>${NET.ready?'<span class="live"><i></i>Live</span>':''}</div>`;
+  if(!store.claimed){h+=`<p class="small" style="margin-top:6px">Today: <b style="color:var(--ink)">${mine} ${MODE_UNIT[k]}</b> · all-time best ${allb}. Choose an explorer name in the menu to join this board.</p>`;el.innerHTML=h;return}
+  if(!NET.ready){h+=`<p class="small" style="margin-top:6px">${NET.err?'The board can\'t be reached right now.':'Loading the board…'} Today: ${mine} ${MODE_UNIT[k]}.</p>`;el.innerHTML=h;return}
   const rows=boardRows(tab),i=rows.findIndex(r=>r.p.id===NET.uid),n=rows.length;
-  h+=`<p class="mbhead">${i>=0?`You're <b>#${i+1}</b> of ${n}${i===0?(n>1?' · top of the board!':' · first on the board!'):` · ${Math.round(rows[i-1].v-rows[i].v)} behind #${i}`}`:'Not on this board yet'} <span>· your best ${mine} ${MODE_UNIT[k]}</span></p>`;
+  h+=`<p class="mbhead">${i>=0?`You're <b>#${i+1}</b> of ${n}${i===0?(n>1?' · top of the board!':' · first on the board!'):` · ${Math.round(rows[i-1].v-rows[i].v)} behind #${i}`}`:'Not on today\'s board yet'} <span>· today ${mine} ${MODE_UNIT[k]} · all-time best ${allb}</span></p>`;
   const show=rows.slice(0,5);if(i>=5)show.push(rows[i]);
   h+=`<div class="lb" style="max-height:none">${show.map(r=>{const p=r.p,pos=rows.indexOf(r),me=p.id===NET.uid;return`<div class="lbr ${me?'me':''} ${pos<3?'p'+(pos+1):''}" ${me?'data-me="1"':''}><div class="pos">${pos+1}</div><div class="nm">${esc(nameOf(p))}${crown(p)}</div><div class="gr"></div><div class="sc">${Math.round(r.v)}</div></div>`}).join('')}</div>`;
   h+=`<div class="btns" style="margin-top:10px"><button class="btn sure mbfull">Full ${title.toLowerCase()}</button></div>`;
@@ -2184,7 +2186,7 @@ async function playMelodyR(){const pz=G.pz;if(!pz||pz.mode!=='melody')return fal
     if(recEl.readyState>=1)go();else{recEl.addEventListener('loadedmetadata',go,{once:true});recEl.addEventListener('error',()=>fin(false),{once:true});recEl.load()}});
   if(!ok){RECINFO[pz.a.t]=Promise.resolve(null);return false}
   G.play=null;clearTimeout(recTimer);recTimer=setTimeout(()=>{const v0=recEl.volume;let k=0;const f=setInterval(()=>{k++;recEl.volume=Math.max(0,v0*(1-k/6));if(k>=6){clearInterval(f);recEl.pause()}},50)},gate*1000-300);return true}
-function recCredit(side,pz){if(!pz||pz.mode!=='melody'||!pz.done)return;const anchor=side.querySelector('.reveal .pts');if(!anchor||side.querySelector('.reccred'))return;
+function recCredit(side,pz){if(!pz||pz.mode!=='melody'||!pz.done||!RECUSED[pz.a.t])return;const anchor=side.querySelector('.reveal .pts');if(!anchor||side.querySelector('.reccred'))return;
   recInfo(pz.a.t).then(r=>{if(!r||side.querySelector('.reccred')||!anchor.isConnected)return;const p=document.createElement('p');p.className='small reccred';
     p.innerHTML=`Recording: ${esc(r.artist)} · ${esc(r.lic)} · <a href="${esc(r.page)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;anchor.parentNode.insertBefore(p,anchor.nextSibling)})}
 
@@ -2242,6 +2244,20 @@ function renderLeague(){const L=leagues(),me=NET.uid,t=L.tier(me),RTs=ratings();
   h+=`<div class="kicker" style="margin-top:18px">Your ratings</div><div class="rgrid">${MODE_LIST.map(m=>{const r=RTs.get(me,m);return`<div class="rcell"><span>${MAPS[m]?MAPS[m].label:m}</span>${r.n<5?`<b class="cal">Calibrating</b><small>${r.n} of 5 maps</small>`:`<b>${Math.round(r.r).toLocaleString()}</b><small class="${r.last>=0?'up':''}">${r.last>=0?'▲':'▼'} ${Math.abs(r.last)}</small>`}</div>`}).join('')}</div>
   <p class="small" style="margin-top:10px">Ratings move with every daily stop, weighted by how hard that day's puzzle was for everyone. Leagues: the top fifth climbs each Monday; in leagues of 8 or more, the bottom fifth steps down.</p>`;
   $('lb').innerHTML=h}
+
+/* ======================= v9: instant melodies, today's boards for every mode ======================= */
+const RECOK={},RECUSED={};
+function prefetchMelody(pz){if(!pz||pz.mode!=='melody')return;if(AC)SND.prep(instFor(pz.a));
+  recInfo(pz.a.t).then(info=>{if(!info)return;RECOK[pz.a.t]=info;if(G.pz!==pz)return;if(!recEl){recEl=new Audio();recEl.preload='auto'}if(recEl.dataset.src!==info.src){recEl.src=info.src;recEl.dataset.src=info.src;try{recEl.load()}catch(e){}}})}
+function playMelodyNow(){const pz=G.pz;if(!pz||pz.mode!=='melody')return false;const info=RECOK[pz.a.t];
+  if(!info||!recEl||recEl.dataset.src!==info.src||recEl.readyState<3||!SND.on())return false;
+  const gate=pz.done?16:GATES[Math.min(5,pz.guesses.length)];stopAudio();try{recEl.currentTime=info.start}catch(e){return false}recEl.volume=.85;
+  RECUSED[pz.a.t]=1;const pr=recEl.play();if(pr&&pr.catch)pr.catch(()=>{delete RECOK[pz.a.t]});G.play=null;clearTimeout(recTimer);
+  recTimer=setTimeout(()=>{const v0=recEl.volume;let k=0;const f=setInterval(()=>{k++;recEl.volume=Math.max(0,v0*(1-k/6));if(k>=6){clearInterval(f);recEl.pause()}},50)},gate*1000-300);return true}
+function myToday(){return store.td&&store.td.d===today?store.td.m:{}}
+function noteToday(k,v,add){if(!store.td||store.td.d!==today)store.td={d:today,m:{}};const m=store.td.m;m[k]=add?(m[k]||0)+v:Math.max(m[k]||0,v);save()}
+for(const k of MODE_KEYS)metric['d:'+k]=p=>p.mday&&p.mday[k]||0;
+document.querySelectorAll('#bSpan button').forEach(b=>b.onclick=()=>{NET.tab=b.dataset.s+':'+modeSel;renderBoard()});
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__cxDebug&&(window.__cx={G,store,startPractice,startDaily,startStorm,submit,findGuess,lockChrono,forceStormEnd:()=>{S.t=0}});

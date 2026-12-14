@@ -448,6 +448,7 @@ body.largetext{zoom:1.125}
 .mc button.chosen{border-color:rgba(212,174,106,.7);background:rgba(212,174,106,.1)}
 .oppick{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(236,229,216,.1);color:var(--dim);font-size:11px}
 @media(max-width:860px){#liveBar{top:auto;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom))}.earthsw{top:10px;left:10px}.earthsw button span{display:none}}
+#setBody .dtable>div{grid-template-columns:1fr 120px 70px}#setBody .dtable b:first-of-type{font:500 13.5px Inter,sans-serif;color:var(--dim)}.setscore{font:560 54px/1 Fraunces,serif;margin:6px 0 4px}.setscore small{font-size:22px;color:var(--faint)}
 </style>
 </head>
 <body>
@@ -508,7 +509,7 @@ body.largetext{zoom:1.125}
   <div class="panel">
     <div class="kicker" style="justify-content:space-between;color:var(--gold)"><span>Leaderboard</span><span id="bLive"></span></div>
     <h2 id="bTitle">Today's expedition</h2>
-    <div class="tabs" id="bTabs"><button data-t="today" class="on">Today</button><button data-t="yest">Yesterday</button><button data-t="week">This week</button><button data-t="league">League</button><button data-t="xp">All-time</button><button data-t="modes">Modes</button></div><select id="bMode" class="hidden" aria-label="Which record" style="height:44px;border-radius:12px;border:1px solid var(--line);background:#1b2129;color:var(--ink);font:600 14px Inter,sans-serif;padding:0 12px;margin:-4px 0 12px"><option value="storm">Storm: most correct in 90 seconds</option><option value="pin">Pinpoint: best round</option><option value="gauge">Gauge: best round</option><option value="globe">Countries found</option><option value="lives">Lives found</option><option value="table">Elements found</option><option value="melody">Melodies found</option><option value="chrono">Chronology moments placed</option></select><div class="seg hidden" id="bSpan" style="margin:-4px 0 12px;width:max-content"><button data-s="d">Today</button><button data-s="m">All-time</button></div>
+    <div class="tabs" id="bTabs"><button data-t="today" class="on">Today</button><button data-t="yest">Yesterday</button><button data-t="week">This week</button><button data-t="league">League</button><button data-t="xp">All-time</button><button data-t="modes">Modes</button></div><select id="bMode" class="hidden" aria-label="Which record" style="height:44px;border-radius:12px;border:1px solid var(--line);background:#1b2129;color:var(--ink);font:600 14px Inter,sans-serif;padding:0 12px;margin:-4px 0 12px"><option value="storm">Storm: most correct in 90 seconds</option><option value="pin">Pinpoint: best round</option><option value="gauge">Gauge: best round</option><option value="globe">Countries: best set</option><option value="lives">Lives: best set</option><option value="table">Elements: best set</option><option value="melody">Melody: best set</option><option value="chrono">Chronology: best set</option></select><div class="seg hidden" id="bSpan" style="margin:-4px 0 12px;width:max-content"><button data-s="d">Today</button><button data-s="m">All-time</button></div>
     <div class="lb" id="lb"></div>
     <p class="small" id="bNote"></p>
     <div class="handle hidden" id="bHandle"><input id="hIn" maxlength="24" placeholder="Change your name on the board" aria-label="Your name on the board"><button class="btn" id="hSave">Save name</button></div>
@@ -526,6 +527,7 @@ body.largetext{zoom:1.125}
   </div>
 </section>
 
+<section class="screen hidden" id="setScr"><div class="panel" style="width:min(600px,100%)"><div id="setBody"></div></div></section>
 <section class="screen hidden" id="liveScr"><div class="panel" style="width:min(600px,100%)"><div id="liveBody"></div></div></section>
 <div id="liveBar" class="hidden" role="status" aria-live="polite"></div><div id="liveSum" class="hidden"></div>
 <section class="screen hidden" id="duelScr"><div class="panel" style="width:min(600px,100%)"><div id="duelBody"></div></div></section>
@@ -1594,20 +1596,20 @@ function stormQ(r){if(r()<.4){const q=TRIV[Math.floor(r()*TRIV.length)];return{p
 
 /* ---------- game state ---------- */
 const G={run:null,pz:null,sel:0,vis:'globe'};
-function hideScreens(){['menu','final','atlas','storm','board','settings','intro','duelScr','liveScr'].forEach(s=>$(s).classList.add('hidden'))}
+function hideScreens(){['menu','final','atlas','storm','board','settings','intro','duelScr','liveScr','setScr'].forEach(s=>$(s).classList.add('hidden'))}
 function startDaily(){const dow=new Date(today+'T12:00:00').getDay(),maps=WEEK[dow],purple=dow===5;
   const stops=maps.map(m=>m==='chrono'?{kind:'chrono'}:{kind:'map',m,a:dailyAnswer(m)});stops.push({kind:'pin'},{kind:'gauge'});const eq=echoQuestion();if(eq)stops.push({kind:'echo',q:eq});stops.push({kind:'final'});
   G.run={type:'daily',stops,idx:0,total:0,results:[],purple,dow,replay:store.daily[today]!==undefined||!!serverHasToday()};
   if(!G.run.replay&&store.dprog&&store.dprog.d===today&&store.dprog.n>0){G.run.idx=Math.min(stops.length-1,store.dprog.n);G.run.total=store.dprog.total;G.run.results=store.dprog.results.slice();if(store.dprog.n>=stops.length){hideScreens();return finalScreen()}toast('Picking up where you left off',`Stop ${G.run.idx+1} of ${stops.length}. Stops you finished keep their score.`,'⚑')}
   hideScreens();startStop()}
-function startPractice(m){G.run={type:'practice',m,total:(G.run&&G.run.type==='practice'?G.run.total:0),results:[]};hideScreens();
+function startPractice(m,cont){const N=SETN[m]||0,prev=G.run,keep=!!(cont&&prev&&prev.type==='practice'&&prev.m===m&&prev.set);G.run={type:'practice',m,total:keep?prev.total:0,results:keep?prev.results:[],set:N?{n:N,i:keep?prev.set.i+1:0,used:keep?prev.set.used:[]}:null};hideScreens();
   if(m==='chrono'){G.run.stop={kind:'chrono'};return startChrono(chronoSet(Math.floor(Math.random()*1e9),false),false)}
   if(m==='pin')return startPin(pinSet(rngFrom(Math.floor(Math.random()*1e9))),false);if(m==='gauge')return startGauge(gaugeSet(rngFrom(Math.floor(Math.random()*1e9))),false);
-  const p=pool(m),uns=p.filter(a=>!store.solved[m][a.n]),src=uns.length?uns:p;startMap(m,src[Math.floor(Math.random()*src.length)],false)}
+  const used=G.run.set?G.run.set.used:[],p=pool(m).filter(a=>!used.includes(a.n)),uns=p.filter(a=>!store.solved[m][a.n]),src=uns.length?uns:p,a=src[Math.floor(Math.random()*src.length)];if(G.run.set)used.push(a.n);startMap(m,a,false)}
 function startStop(){const s=G.run.stops[G.run.idx];if(s.kind==='map')startMap(s.m,s.a,G.run.purple);else if(s.kind==='chrono')startChrono(chronoSet(hash('chrono|'+(G.run.key||today)),!G.run.duel),G.run.purple);else if(s.kind==='pin')startPin(pinSet(rngFrom(hash('pin|'+(G.run.key||today)))),G.run.purple);else if(s.kind==='gauge')startGauge(gaugeSet(rngFrom(hash('gauge|'+(G.run.key||today)))),G.run.purple);else if(s.kind==='final')startFinal();else startEcho(s.q)}
 function setVis(v){G.vis=v;$('globe').classList.toggle('hidden',v!=='globe');$('ptable').classList.toggle('hidden',v!=='table');$('staff').classList.toggle('hidden',v!=='staff');$('chronoCv').classList.toggle('hidden',v!=='chrono');$('gaugeCv').classList.toggle('hidden',v!=='gauge');$('zoomc').classList.toggle('hidden',v!=='globe');$('earthSw').classList.toggle('hidden',v!=='globe');$('zhint').classList.toggle('hidden',v!=='globe');resize()}
 function hud(){saveProg();if(G.run&&G.run.live){$('trail').innerHTML='<b style="color:var(--gold)">Live 1v1</b>';hudScore(LV.myT);$('unitBtn').textContent=units;return}const tr=$('trail');if(G.run&&G.run.type==='daily'){tr.innerHTML=G.run.stops.map((s,i)=>{const m=s.kind==='map'?s.m:s.kind;return`<i class="${i<G.run.idx||(i===G.run.idx&&G.pz&&G.pz.done)?'done':i===G.run.idx?'now':''}" title="${MAPS[m].label}">${icon(m)}</i>`}).join('')+(G.run.purple?'<b>Purple Friday</b>':'')}
-  else tr.innerHTML=G.pz?`<i class="now">${icon(G.pz.mode)}</i><b style="color:var(--dim)">${MAPS[G.pz.mode].label} practice</b>`:'';
+  else tr.innerHTML=G.pz?`<i class="now">${icon(G.pz.mode)}</i><b style="color:var(--dim)">${MAPS[G.pz.mode].label}${G.run&&G.run.set?` · ${G.run.set.i+1} of ${G.run.set.n}`:' practice'}</b>`:'';
   hudScore(G.run?G.run.total:0);$('unitBtn').textContent=units}
 
 /* ---------- deduction maps ---------- */
@@ -1647,8 +1649,8 @@ function submit(x){const pz=G.pz;if(!pz||pz.done||!x||pz.guesses.some(g=>g.x===x
   if(m==='melody'&&!pz.done)setTimeout(()=>playMelody(),350);if(m==='melody'&&pz.done)setTimeout(()=>playMelody(),700)}
 function finishMap(){const pz=G.pz;let s=pz.won?BASE[pz.guesses.length-1]:Math.round(45*Math.max(0,...pz.guesses.map(g=>g.p)));
   if(pz.wagerUsed!==null)s+=pz.wagerUsed?15:-10;s=Math.max(0,s);if(pz.purple)s=Math.round(s*1.2);pz.pts=s;
-  if(pz.won){store.solved[pz.mode][pz.a.n]=1;noteToday(pz.mode,1,true)}learn(pz.mode,pz.a.n);
-  const run=G.run;run.total+=s;run.results.push({m:pz.mode,pts:s,won:pz.won,seq:pz.guesses.map(g=>g.p),wager:pz.wagerUsed});
+  if(pz.won){store.solved[pz.mode][pz.a.n]=1}learn(pz.mode,pz.a.n);
+  const run=G.run;run.total+=s;run.results.push({m:pz.mode,pts:s,won:pz.won,seq:pz.guesses.map(g=>g.p),wager:pz.wagerUsed,a:pz.a.n,g:pz.guesses.length});
   if(pz.mode==='globe'||pz.mode==='lives')G.rotT={lat:pz.a.lat,lon:pz.a.lon};save();hud();postMap(pz,s)}
 function renderSide(keepFocus){if(G.pz&&G.pz.mode==='trivia')return renderTrivia();const pz=G.pz,m=pz.mode,a=pz.a,M=MAPS[m],ns=cluesShown();
   let h=`<div class="panel ${pz.purple?'purple':''}"><div class="kicker" style="color:${M.c}">${icon(m,M.c)}${esc(M.label)}${G.run.type==='daily'?` · stop ${G.run.idx+1} of ${G.run.stops.length}`:''}${pz.purple?'<span class="tag">Purple Friday · 5 guesses · slower clues · ×1.2</span>':''}</div>`;
@@ -1687,8 +1689,8 @@ function revealFacts(){const pz=G.pz,a=pz.a,m=pz.mode;
   if(m==='lives')return`${WHY[a.n]?`<p class="why"><b>Why they matter</b>${esc(WHY[a.n])}</p>`:''}<p>${esc(a.fact)}</p><dl class="facts"><dt>Lived</dt><dd>${fmtYear(a.b)} to ${fmtYear(a.d)}</dd><dt>Born in</dt><dd>${esc(a.place)}</dd><dt>Field</dt><dd>${esc(a.f)}</dd></dl>`;
   if(m==='table')return`<p>${esc(EM[a.s][1])}</p><dl class="facts"><dt>Atomic number</dt><dd>${a.z}</dd><dt>Family</dt><dd>${esc(CATN[a.cat])}</dd><dt>At room temperature</dt><dd>${a.st}</dd><dt>Position</dt><dd>${a.row>=9?(a.row===9?'Lanthanide row':'Actinide row'):`Period ${a.row}, group ${a.col}`}</dd></dl>`;
   return`<p>${esc(a.fact)}</p><dl class="facts"><dt>Composer</dt><dd>${esc(a.cm)}</dd><dt>Written</dt><dd>${a.ca?'c. ':''}${a.y}</dd><dt>Era</dt><dd>${esc(a.era)}</dd><dt>Form</dt><dd>${esc(a.genre)}</dd></dl>`}
-function nextBtnHtml(){if(G.run&&G.run.live)return'<p class="small">Waiting for the round to finish…</p>';if(G.run.type==='daily'){const last=G.run.idx>=G.run.stops.length-1;return`<button class="btn gold" id="nextBtn">${last?'Finish the expedition':'Next stop'}</button>`}return`<button class="btn gold" id="nextBtn">Another ${MAPS[G.pz.mode].label.toLowerCase()} round</button>`}
-function next(){stopAudio();sfxWhoosh();if(G.run.type==='daily'){if(G.run.idx<G.run.stops.length-1){G.run.idx++;startStop()}else finalScreen()}else startPractice(G.pz.mode)}
+function nextBtnHtml(){if(G.run&&G.run.type==='practice'&&G.run.set){const s=G.run.set;return s.i<s.n-1?`<button class="btn gold" id="nextBtn">Next · ${s.i+2} of ${s.n}</button>`:'<button class="btn gold" id="nextBtn">See your results</button>'}if(G.run&&G.run.live)return'<p class="small">Waiting for the round to finish…</p>';if(G.run.type==='daily'){const last=G.run.idx>=G.run.stops.length-1;return`<button class="btn gold" id="nextBtn">${last?'Finish the expedition':'Next stop'}</button>`}return`<button class="btn gold" id="nextBtn">Another ${MAPS[G.pz.mode].label.toLowerCase()} round</button>`}
+function next(){stopAudio();sfxWhoosh();if(G.run.type==='daily'){if(G.run.idx<G.run.stops.length-1){G.run.idx++;startStop()}else finalScreen()}else{const r=G.run;if(r&&r.set){if(r.set.i<r.set.n-1)startPractice(r.m,true);else setResults()}else startPractice(G.pz.mode)}}
 
 /* ---------- chronology ---------- */
 function startChrono(cards,purple){G.pz={mode:'chrono',cards,order:cards.map((_,i)=>i),done:false,purple,wager:false,wagerUsed:null};setVis('chrono');renderChrono();hud()}
@@ -1914,7 +1916,7 @@ const rpc=(fn,body)=>api('rpc/'+fn,{method:'POST',body:JSON.stringify(body)});
 function schedulePush(){clearTimeout(NET.pushT);NET.pushT=setTimeout(pushPlayer,1500)}
 function pushState(){}
 const MODE_KEYS=['storm','pin','gauge','globe','lives','table','melody','chrono'];
-function myModes(){const sb=store.skillBest||{};return{storm:store.stormBest||0,pin:sb.pin||0,gauge:sb.gauge||0,globe:Object.keys(store.solved.globe).length,lives:Object.keys(store.solved.lives).length,table:Object.keys(store.solved.table).length,melody:Object.keys(store.solved.melody).length,chrono:Object.keys(store.solved.chrono).length}}
+function myModes(){const sb=store.skillBest||{};return{storm:store.stormBest||0,pin:sb.pin||0,gauge:sb.gauge||0,globe:(store.setBest||{}).globe||0,lives:(store.setBest||{}).lives||0,table:(store.setBest||{}).table||0,melody:(store.setBest||{}).melody||0,chrono:(store.setBest||{}).chrono||0}}
 function playerBody(){const days={};for(const [d,v] of Object.entries(store.dayInfo))if(dayDiff(d,today)<30)days[d]=v;return{h:String(store.handle||'').slice(0,24),xp:store.xp||0,lv:lvlOf(store.xp||0),storm:store.stormBest||0,modes:myModes(),streak:streakNow(),medals:Object.keys(store.ach).length,days,t:Date.now()}}
 async function claimName(name){name=String(name||'').trim().slice(0,24);if(name.length<2)return'short';
   try{const ok=await rpc('claim_name',{p_name:name,p_token:store.token});if(!ok)return'taken';store.handle=name;store.claimed=name.toLowerCase();NET.uid=store.claimed;try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}pushPlayer();refreshBoard();return'ok'}catch(e){return'offline'}}
@@ -2316,7 +2318,7 @@ document.body.classList.toggle('friday',new Date(today+'T12:00:00').getDay()===5
 document.addEventListener('pointermove',e=>{const m=e.target.closest&&e.target.closest('.mode');if(m){const r=m.getBoundingClientRect();m.style.setProperty('--mx',(e.clientX-r.left)+'px');m.style.setProperty('--my',(e.clientY-r.top)+'px')}},{passive:true});
 
 /* ---------- instant mode boards after every round ---------- */
-const MODE_UNIT={storm:'correct',pin:'points',gauge:'points',globe:'found',lives:'found',table:'found',melody:'found',chrono:'placed'};
+const MODE_UNIT={storm:'correct',pin:'points',gauge:'points',globe:'points',lives:'points',table:'points',melody:'points',chrono:'points'};
 const MB={k:null,el:null,pulse:false};
 function renderModeBoard(k,el,fresh){if(k){MB.k=k;MB.el=el;MB.pulse=!!fresh;NET.tab='d:'+k;modeSel=k}if(!MB.el||!MB.el.isConnected)return;k=MB.k;el=MB.el;const allb=Math.round(Number(metric['m:'+k]({id:'me',...playerBody()}))||0),tab='d:'+k,mine0=Math.round(Number(metric[tab]({id:'me',...playerBody()}))||0),mine=Math.round(myToday()[k]||0);
   const title={storm:'Storm board',pin:'Pinpoint board',gauge:'Gauge board',globe:'Countries board',lives:'Lives board',table:'Elements board',melody:'Melody board',chrono:'Chronology board'}[k];
@@ -2330,7 +2332,7 @@ function renderModeBoard(k,el,fresh){if(k){MB.k=k;MB.el=el;MB.pulse=!!fresh;NET.
   h+=`<div class="btns" style="margin-top:10px"><button class="btn sure mbfull">Full ${title.toLowerCase()}</button></div>`;
   el.innerHTML=h;el.querySelector('.mbfull').onclick=()=>{NET.tab=tab;modeSel=k;S.on=false;openBoard()};
   if(MB.pulse){MB.pulse=false;MO.stagger(el.querySelectorAll('.lbr'),{step:45,y:8});const me=el.querySelector('[data-me]');if(me&&!calm())setTimeout(()=>MO.pop(me,1.04),400)}}
-function practiceBoard(side,pz){if(!G.run||G.run.type!=='practice'||!pz.done||!MODE_UNIT[pz.mode])return;const panel=side.querySelector('.panel');if(!panel||panel.querySelector('.mboard'))return;
+function practiceBoard(side,pz){if(!G.run||G.run.type!=='practice'||G.run.set||!pz.done||!MODE_UNIT[pz.mode])return;const panel=side.querySelector('.panel');if(!panel||panel.querySelector('.mboard'))return;
   const el=document.createElement('div');el.className='mboard';const rv=panel.querySelector('.reveal');if(rv)rv.insertAdjacentElement('afterend',el);else panel.appendChild(el);const fresh=MB.k!==pz.mode||MB.pz!==pz;MB.pz=pz;renderModeBoard(pz.mode,el,fresh)}
 
 /* ======================= v7: sampled sound, competition, onboarding ======================= */
@@ -2668,6 +2670,19 @@ function liveOver(){if(LV.phase==='over')return;LV.phase='over';clearInterval(LV
   $('lvNew').onclick=()=>{liveLeave(true);openLive()};$('lvMenu').onclick=()=>{liveLeave(true);hideScreens();menu()}}
 (function(){const m=location.hash.match(/^#live=([A-Z0-9]{4,6})$/i);if(!m)return;LV.auto=m[1].toUpperCase();store.onb=1;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
 function liveAuto(){if(LV.auto){const c=LV.auto;LV.auto=null;liveConnect(c,'guest')}}
+
+/* ======================= v12: practice comes in sets ======================= */
+const SETN={globe:5,lives:5,table:5,melody:5,chrono:3};
+function setResults(){const r=G.run,m=r.m,M=MAPS[m],max=r.set.n*100;stopAudio();store.setBest=store.setBest||{};const prev=store.setBest[m]||0;if(r.total>prev)store.setBest[m]=r.total;noteToday(m,r.total);
+  const rows=r.results.map((x,i)=>`<div><span>${esc(x.a||`Round ${i+1}`)}</span><b>${m==='chrono'?`${x.pairs}/10 pairs`:x.won?`${x.g} guess${x.g===1?'':'es'}`:'missed'}</b><b class="${x.pts>=80?'up':''}">${x.pts}</b></div>`).join('');
+  const h=`<div class="kicker" style="color:${M.c}">${icon(m,M.c)}${M.label} · set complete</div><h2 class="setscore">${r.total}<small> / ${max}</small></h2>
+    <p class="small">${!prev?'Your first set. Every set draws new questions.':r.total>prev?`A new personal best, up from ${prev}.`:`Your best set is ${prev}.`}</p>
+    <div class="dtable"><div class="dh"><span>Answer</span><span>Result</span><span>Points</span></div>${rows}</div>
+    <div class="mboard" id="setBoard"></div>
+    <div class="btns"><button class="btn go" id="setAgain">Play another set</button><button class="btn" id="setMenu">Menu</button></div>`;
+  G.pz=null;hud();hideScreens();$('setBody').innerHTML=h;$('setScr').classList.remove('hidden');addCloseBtn($('setScr'));renderModeBoard(m,$('setBoard'),true);
+  if(r.total/max>=.8)setTimeout(()=>celebrate(true),300);SND.chord(r.total/max);
+  $('setAgain').onclick=()=>{ensureAudio();startPractice(m)};$('setMenu').onclick=()=>{hideScreens();menu()}}
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__cxDebug&&(window.__cx={G,store,startPractice,startDaily,startStorm,submit,findGuess,lockChrono,forceStormEnd:()=>{S.t=0},LV,liveBegin,onLive});

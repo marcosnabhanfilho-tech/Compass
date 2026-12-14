@@ -422,6 +422,32 @@ body.largetext{zoom:1.125}
 .dtable .dh span:not(:first-child){text-align:right}
 .mode.duelmode{border-color:rgba(212,174,106,.35);background:linear-gradient(135deg,rgba(212,174,106,.08),rgba(255,255,255,.02))}
 .why{margin:10px 0 6px;padding:10px 12px;border-left:2px solid var(--gold);background:rgba(212,174,106,.06);border-radius:0 10px 10px 0}.why b{display:block;font:600 10.5px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+.earthsw{position:absolute;top:14px;left:14px;z-index:6;display:flex;gap:3px;padding:3px;border-radius:12px;background:rgba(14,17,22,.78);border:1px solid var(--line);backdrop-filter:blur(6px)}
+.earthsw button{min-height:32px;padding:0 11px;border:0;border-radius:9px;background:transparent;color:var(--dim);font:600 12.5px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.earthsw button svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+.earthsw button.on{background:rgba(212,174,106,.16);color:var(--gold)}
+.earthsw button:hover:not(.on){color:var(--ink)}
+#liveBar{position:fixed;top:126px;left:24px;z-index:30;display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;padding:8px 10px 8px 14px;border-radius:14px;background:#1b2129;border:1px solid rgba(212,174,106,.35);box-shadow:0 12px 30px rgba(0,0,0,.4);font-size:13px;color:var(--dim);max-width:94vw}
+.lvlive{display:flex;align-items:center;gap:6px;color:var(--gold);font:600 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase}.lvlive i{width:7px;height:7px;border-radius:50%;background:#e4572e;animation:lvpulse 1.2s infinite}
+@keyframes lvpulse{50%{opacity:.3}}
+.lvclock{font:560 18px Fraunces,serif;color:var(--ink);font-variant-numeric:tabular-nums;min-width:34px;text-align:center}.lvclock.low{color:var(--rose)}
+.lvscore b{font:560 17px Fraunces,serif;color:var(--ink)}
+.lvopp{color:var(--faint)}
+.lvleave{border:1px solid var(--line2);background:transparent;color:var(--dim);border-radius:9px;padding:5px 10px;font:600 12px Inter,sans-serif;cursor:pointer}
+#liveSum{position:fixed;inset:0;z-index:28;display:grid;place-items:center;background:rgba(9,11,14,.55);backdrop-filter:blur(4px);pointer-events:none}
+.lvcount{display:grid;justify-items:center;gap:6px}.lvcount small{color:var(--dim);font-size:14px}.lvcount b{font:560 120px/1 Fraunces,serif;color:var(--gold)}
+.lvsum{background:#1b2129;border:1px solid var(--line2);border-radius:20px;padding:20px 22px;min-width:min(440px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.5);display:grid;gap:12px;justify-items:center;animation:tin .35s cubic-bezier(.2,.8,.2,1)}
+.lvsum small{font:600 11px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.lvsr{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.lvsr>div{display:grid;justify-items:center;gap:2px;padding:12px;border-radius:14px;border:1px solid var(--line)}
+.lvsr>div.win{border-color:rgba(212,174,106,.55);background:rgba(212,174,106,.07)}.lvsr span{font-size:12.5px;color:var(--dim)}.lvsr b{font:560 34px/1.1 Fraunces,serif}.lvsr em{font-style:normal;font-size:12px;color:var(--faint)}
+.lvtot{font:560 22px Fraunces,serif;color:var(--ink)}
+.lvcode{font:560 56px/1 Fraunces,serif;letter-spacing:.14em;text-align:center;color:var(--gold);margin:14px 0 8px}
+.lvjoin{display:flex;gap:8px;margin-top:12px}.lvjoin input{flex:1;height:46px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.22);color:var(--ink);padding:0 14px;font:600 16px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.lvstatus{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--dim);font-size:14px;margin-top:14px}.lvstatus.bad{color:var(--rose)}
+.lvstatus .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:lvpulse 1.2s infinite}
+.mc button.chosen{border-color:rgba(212,174,106,.7);background:rgba(212,174,106,.1)}
+.oppick{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(236,229,216,.1);color:var(--dim);font-size:11px}
+@media(max-width:860px){#liveBar{top:auto;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom))}.earthsw{top:10px;left:10px}.earthsw button span{display:none}}
 </style>
 </head>
 <body>
@@ -442,7 +468,7 @@ body.largetext{zoom:1.125}
       <canvas id="staff" class="hidden" aria-label="Musical staff: tap to play the revealed notes"></canvas>
       <canvas id="chronoCv" class="hidden" aria-label="Timeline"></canvas>
       <canvas id="gaugeCv" class="hidden" aria-label="Estimate dial"></canvas>
-      <div class="zoomc" id="zoomc"><button data-z="1.6" aria-label="Zoom in">+</button><button data-z="0.625" aria-label="Zoom out">−</button><button data-z="0" aria-label="Reset zoom" style="font-size:14px">1×</button></div><div class="zhint" id="zhint">Drag to spin · pinch or scroll to zoom</div>
+      <div class="earthsw" id="earthSw" role="group" aria-label="Globe style"><button data-v="real" title="Real Earth with today's day and night"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>Night &amp; day</span></button><button data-v="day" title="Real Earth, fully lit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Day</span></button><button data-v="chart" title="Simple map with clear borders"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Map</span></button></div><div class="zoomc" id="zoomc"><button data-z="1.6" aria-label="Zoom in">+</button><button data-z="0.625" aria-label="Zoom out">−</button><button data-z="0" aria-label="Reset zoom" style="font-size:14px">1×</button></div><div class="zhint" id="zhint">Drag to spin · pinch or scroll to zoom</div>
     </div>
     <div class="side" id="side"></div>
   </main>
@@ -500,6 +526,8 @@ body.largetext{zoom:1.125}
   </div>
 </section>
 
+<section class="screen hidden" id="liveScr"><div class="panel" style="width:min(600px,100%)"><div id="liveBody"></div></div></section>
+<div id="liveBar" class="hidden" role="status" aria-live="polite"></div><div id="liveSum" class="hidden"></div>
 <section class="screen hidden" id="duelScr"><div class="panel" style="width:min(600px,100%)"><div id="duelBody"></div></div></section>
 <section class="screen hidden" id="intro"><div class="panel" style="width:min(560px,100%)" id="introBody"></div></section>
 <section class="screen hidden" id="settings">
@@ -1566,17 +1594,19 @@ function stormQ(r){if(r()<.4){const q=TRIV[Math.floor(r()*TRIV.length)];return{p
 
 /* ---------- game state ---------- */
 const G={run:null,pz:null,sel:0,vis:'globe'};
-function hideScreens(){['menu','final','atlas','storm','board','settings','intro','duelScr'].forEach(s=>$(s).classList.add('hidden'))}
+function hideScreens(){['menu','final','atlas','storm','board','settings','intro','duelScr','liveScr'].forEach(s=>$(s).classList.add('hidden'))}
 function startDaily(){const dow=new Date(today+'T12:00:00').getDay(),maps=WEEK[dow],purple=dow===5;
   const stops=maps.map(m=>m==='chrono'?{kind:'chrono'}:{kind:'map',m,a:dailyAnswer(m)});stops.push({kind:'pin'},{kind:'gauge'});const eq=echoQuestion();if(eq)stops.push({kind:'echo',q:eq});stops.push({kind:'final'});
-  G.run={type:'daily',stops,idx:0,total:0,results:[],purple,dow,replay:store.daily[today]!==undefined};hideScreens();startStop()}
+  G.run={type:'daily',stops,idx:0,total:0,results:[],purple,dow,replay:store.daily[today]!==undefined||!!serverHasToday()};
+  if(!G.run.replay&&store.dprog&&store.dprog.d===today&&store.dprog.n>0){G.run.idx=Math.min(stops.length-1,store.dprog.n);G.run.total=store.dprog.total;G.run.results=store.dprog.results.slice();if(store.dprog.n>=stops.length){hideScreens();return finalScreen()}toast('Picking up where you left off',`Stop ${G.run.idx+1} of ${stops.length}. Stops you finished keep their score.`,'⚑')}
+  hideScreens();startStop()}
 function startPractice(m){G.run={type:'practice',m,total:(G.run&&G.run.type==='practice'?G.run.total:0),results:[]};hideScreens();
   if(m==='chrono'){G.run.stop={kind:'chrono'};return startChrono(chronoSet(Math.floor(Math.random()*1e9),false),false)}
   if(m==='pin')return startPin(pinSet(rngFrom(Math.floor(Math.random()*1e9))),false);if(m==='gauge')return startGauge(gaugeSet(rngFrom(Math.floor(Math.random()*1e9))),false);
   const p=pool(m),uns=p.filter(a=>!store.solved[m][a.n]),src=uns.length?uns:p;startMap(m,src[Math.floor(Math.random()*src.length)],false)}
 function startStop(){const s=G.run.stops[G.run.idx];if(s.kind==='map')startMap(s.m,s.a,G.run.purple);else if(s.kind==='chrono')startChrono(chronoSet(hash('chrono|'+(G.run.key||today)),!G.run.duel),G.run.purple);else if(s.kind==='pin')startPin(pinSet(rngFrom(hash('pin|'+(G.run.key||today)))),G.run.purple);else if(s.kind==='gauge')startGauge(gaugeSet(rngFrom(hash('gauge|'+(G.run.key||today)))),G.run.purple);else if(s.kind==='final')startFinal();else startEcho(s.q)}
-function setVis(v){G.vis=v;$('globe').classList.toggle('hidden',v!=='globe');$('ptable').classList.toggle('hidden',v!=='table');$('staff').classList.toggle('hidden',v!=='staff');$('chronoCv').classList.toggle('hidden',v!=='chrono');$('gaugeCv').classList.toggle('hidden',v!=='gauge');$('zoomc').classList.toggle('hidden',v!=='globe');$('zhint').classList.toggle('hidden',v!=='globe');resize()}
-function hud(){const tr=$('trail');if(G.run&&G.run.type==='daily'){tr.innerHTML=G.run.stops.map((s,i)=>{const m=s.kind==='map'?s.m:s.kind;return`<i class="${i<G.run.idx||(i===G.run.idx&&G.pz&&G.pz.done)?'done':i===G.run.idx?'now':''}" title="${MAPS[m].label}">${icon(m)}</i>`}).join('')+(G.run.purple?'<b>Purple Friday</b>':'')}
+function setVis(v){G.vis=v;$('globe').classList.toggle('hidden',v!=='globe');$('ptable').classList.toggle('hidden',v!=='table');$('staff').classList.toggle('hidden',v!=='staff');$('chronoCv').classList.toggle('hidden',v!=='chrono');$('gaugeCv').classList.toggle('hidden',v!=='gauge');$('zoomc').classList.toggle('hidden',v!=='globe');$('earthSw').classList.toggle('hidden',v!=='globe');$('zhint').classList.toggle('hidden',v!=='globe');resize()}
+function hud(){saveProg();if(G.run&&G.run.live){$('trail').innerHTML='<b style="color:var(--gold)">Live 1v1</b>';hudScore(LV.myT);$('unitBtn').textContent=units;return}const tr=$('trail');if(G.run&&G.run.type==='daily'){tr.innerHTML=G.run.stops.map((s,i)=>{const m=s.kind==='map'?s.m:s.kind;return`<i class="${i<G.run.idx||(i===G.run.idx&&G.pz&&G.pz.done)?'done':i===G.run.idx?'now':''}" title="${MAPS[m].label}">${icon(m)}</i>`}).join('')+(G.run.purple?'<b>Purple Friday</b>':'')}
   else tr.innerHTML=G.pz?`<i class="now">${icon(G.pz.mode)}</i><b style="color:var(--dim)">${MAPS[G.pz.mode].label} practice</b>`:'';
   hudScore(G.run?G.run.total:0);$('unitBtn').textContent=units}
 
@@ -1620,7 +1650,7 @@ function finishMap(){const pz=G.pz;let s=pz.won?BASE[pz.guesses.length-1]:Math.r
   if(pz.won){store.solved[pz.mode][pz.a.n]=1;noteToday(pz.mode,1,true)}learn(pz.mode,pz.a.n);
   const run=G.run;run.total+=s;run.results.push({m:pz.mode,pts:s,won:pz.won,seq:pz.guesses.map(g=>g.p),wager:pz.wagerUsed});
   if(pz.mode==='globe'||pz.mode==='lives')G.rotT={lat:pz.a.lat,lon:pz.a.lon};save();hud();postMap(pz,s)}
-function renderSide(keepFocus){const pz=G.pz,m=pz.mode,a=pz.a,M=MAPS[m],ns=cluesShown();
+function renderSide(keepFocus){if(G.pz&&G.pz.mode==='trivia')return renderTrivia();const pz=G.pz,m=pz.mode,a=pz.a,M=MAPS[m],ns=cluesShown();
   let h=`<div class="panel ${pz.purple?'purple':''}"><div class="kicker" style="color:${M.c}">${icon(m,M.c)}${esc(M.label)}${G.run.type==='daily'?` · stop ${G.run.idx+1} of ${G.run.stops.length}`:''}${pz.purple?'<span class="tag">Purple Friday · 5 guesses · slower clues · ×1.2</span>':''}</div>`;
   if(!pz.done)h+=`<h2>${M.q}</h2>`;
   else{const nm=m==='table'?`${a.n} (${a.s})`:a.n;h+=`<div class="reveal"><div class="kicker" style="color:var(--dim)">${pz.won?`Found in ${pz.guesses.length} guess${pz.guesses.length>1?'es':''}`:'Out of guesses. The answer was'}</div><h3>${esc(nm)}</h3><div class="score"><span class="grade">${grade(pz.pts)}</span><span class="pts">+${pz.pts} points</span>${pz.wagerUsed===true?'<span class="wtag">Your "sure" call paid +15</span>':pz.wagerUsed===false?'<span class="wtag" style="color:#d68a6e">Your "sure" call cost 10</span>':''}</div>${revealFacts()}<div class="btns">${nextBtnHtml()}</div></div>`}
@@ -1657,7 +1687,7 @@ function revealFacts(){const pz=G.pz,a=pz.a,m=pz.mode;
   if(m==='lives')return`${WHY[a.n]?`<p class="why"><b>Why they matter</b>${esc(WHY[a.n])}</p>`:''}<p>${esc(a.fact)}</p><dl class="facts"><dt>Lived</dt><dd>${fmtYear(a.b)} to ${fmtYear(a.d)}</dd><dt>Born in</dt><dd>${esc(a.place)}</dd><dt>Field</dt><dd>${esc(a.f)}</dd></dl>`;
   if(m==='table')return`<p>${esc(EM[a.s][1])}</p><dl class="facts"><dt>Atomic number</dt><dd>${a.z}</dd><dt>Family</dt><dd>${esc(CATN[a.cat])}</dd><dt>At room temperature</dt><dd>${a.st}</dd><dt>Position</dt><dd>${a.row>=9?(a.row===9?'Lanthanide row':'Actinide row'):`Period ${a.row}, group ${a.col}`}</dd></dl>`;
   return`<p>${esc(a.fact)}</p><dl class="facts"><dt>Composer</dt><dd>${esc(a.cm)}</dd><dt>Written</dt><dd>${a.ca?'c. ':''}${a.y}</dd><dt>Era</dt><dd>${esc(a.era)}</dd><dt>Form</dt><dd>${esc(a.genre)}</dd></dl>`}
-function nextBtnHtml(){if(G.run.type==='daily'){const last=G.run.idx>=G.run.stops.length-1;return`<button class="btn gold" id="nextBtn">${last?'Finish the expedition':'Next stop'}</button>`}return`<button class="btn gold" id="nextBtn">Another ${MAPS[G.pz.mode].label.toLowerCase()} round</button>`}
+function nextBtnHtml(){if(G.run&&G.run.live)return'<p class="small">Waiting for the round to finish…</p>';if(G.run.type==='daily'){const last=G.run.idx>=G.run.stops.length-1;return`<button class="btn gold" id="nextBtn">${last?'Finish the expedition':'Next stop'}</button>`}return`<button class="btn gold" id="nextBtn">Another ${MAPS[G.pz.mode].label.toLowerCase()} round</button>`}
 function next(){stopAudio();sfxWhoosh();if(G.run.type==='daily'){if(G.run.idx<G.run.stops.length-1){G.run.idx++;startStop()}else finalScreen()}else startPractice(G.pz.mode)}
 
 /* ---------- chronology ---------- */
@@ -1698,7 +1728,7 @@ function finalScreen(){if(G.run&&G.run.duel)return duelFinal(G.run);const run=G.
   $('final').classList.remove('hidden');G.pz=null;hud();renderVs();renderMini();vfxFinal(run,max,rank)}
 function weakest(){let best=null,bp=2;for(const m of [...DEDUCE,'chrono']){const p=Object.keys(store.solved[m]).length/pool(m).length;if(p<bp){bp=p;best=m}}return best}
 function menu(){const d=store.daily[today],dow=new Date(today+'T12:00:00').getDay(),eq=store.learned.some(l=>l.d<today);
-  $('todayBox').innerHTML=`<div><div class="kicker" style="color:var(--gold)">${DAYN[dow]}'s expedition${dow===5?' <span class="tag">Purple Friday</span>':''}</div><div class="stops" style="margin-top:8px">${[...WEEK[dow],'pin','gauge'].map(m=>`<span>${icon(m,MAPS[m].c)}${MAPS[m].label}</span>`).join('')}${eq?`<span>${icon('echo','#8cc4b2')}Echo</span>`:''}<span>${icon('final','#d6969f')}Finale</span></div></div>${NET.ready?`<div class="small" style="margin:8px 0 0;width:100%">${todayScores().length} explorer${todayScores().length===1?'':'s'} on today's board${todayScores().length?` · top score ${todayScores()[0].s}`:''}</div>`:''}<button class="btn go" id="dailyBtn" style="margin-left:auto">${d!==undefined?'Replay (unscored)':'Begin'}</button>`;
+  $('todayBox').innerHTML=`<div><div class="kicker" style="color:var(--gold)">${DAYN[dow]}'s expedition${dow===5?' <span class="tag">Purple Friday</span>':''}</div><div class="stops" style="margin-top:8px">${[...WEEK[dow],'pin','gauge'].map(m=>`<span>${icon(m,MAPS[m].c)}${MAPS[m].label}</span>`).join('')}${eq?`<span>${icon('echo','#8cc4b2')}Echo</span>`:''}<span>${icon('final','#d6969f')}Finale</span></div></div>${NET.ready?`<div class="small" style="margin:8px 0 0;width:100%">${todayScores().length} explorer${todayScores().length===1?'':'s'} on today's board${todayScores().length?` · top score ${todayScores()[0].s}`:''}</div>`:''}<button class="btn go" id="dailyBtn" style="margin-left:auto">${d!==undefined?'Practice replay (won\'t count)':store.dprog&&store.dprog.d===today&&store.dprog.n>0?'Continue':'Begin'}</button>`;
   $('dailyBtn').onclick=()=>{ensureAudio();startDaily()};$('nameBox').classList.toggle('hidden',!!store.handle);
   $('modes').innerHTML=[...DEDUCE,'chrono','pin','gauge','storm'].map(k=>{const M=MAPS[k],n=['storm','pin','gauge'].includes(k)?null:Object.keys(store.solved[k]).length;return`<button class="mode" data-m="${k}">${icon(k,M.c)}<b>${M.label}</b><span>${M.desc}${n!==null?` ${n}/${pool(k).length} found.`:k==='storm'&&store.stormBest?` Best: ${store.stormBest}.`:k!=='storm'&&store.skillBest&&store.skillBest[k]?` Best: ${store.skillBest[k]}.`:''}</span></button>`}).join('');
   $('stats').innerHTML=`<div><b>${d!==undefined?d:'–'}</b>Today</div><div><b>${streakNow()}</b>Day streak</div><div><b>${store.best||'–'}</b>Best expedition</div><div><b>${store.stormBest||'–'}</b>Storm best</div><div><b>${myTodayPos()||'–'}</b>Today's board</div><div><b>${Object.keys(store.ach).length}/${ACH.length}</b>Medals</div>`;
@@ -1841,7 +1871,7 @@ function stopAudio(){stopRec();activeNodes.forEach(o=>{try{o.stop()}catch(e){}})
 function playMelody(){ensureAudio();stopRec();if(!playMelodyNow())playMelodyS()}
 
 /* ---------- wiring ---------- */
-$('modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;ensureAudio();const m=b.dataset.m;if(m==='duel')return startDuel();if(m==='storm')return startStorm();G.run=null;startPractice(m)};
+$('modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;ensureAudio();const m=b.dataset.m;if(m==='duel')return openLive();if(m==='storm')return startStorm();G.run=null;startPractice(m)};
 $('resumeBtn').onclick=hideScreens;$('menuBtn').onclick=()=>{S.on=false;menu()};
 $('atlasBtn').onclick=atlasScreen;$('aBack').onclick=()=>{hideScreens();menu()};
 $('aWeak').onclick=()=>{G.run=null;startPractice(weakest())};$('fPractice').onclick=()=>{G.run=null;startPractice(weakest())};
@@ -1931,7 +1961,7 @@ async function refreshBoard(){try{const since=LAUNCH;
     for(const m of ms||[]){const k=m.name.toLowerCase();if(!map[k])continue;if(String(m.mode).includes('@')){const[mm,dd]=String(m.mode).split('@');if(dd===today){map[k].mday=map[k].mday||{};map[k].mday[mm]=m.score}}else{map[k].modes=map[k].modes||{};map[k].modes[m.mode]=m.score}}
     const fresh=Object.values(map);
     if(NET.ready)for(const p of fresh){if(p.id===NET.uid)continue;const v=p.days[today];const was=NET.players.find(q=>q.id===p.id);const wv=was&&was.days&&was.days[today];if(v&&(!wv||wv.s!==v.s))toast(`${nameOf(p)} finished today's expedition`,`${Number(v.s)||0} points · ${String(v.g||'')}`,'⚑')}
-    NET.players=fresh;NET.ready=true;NET.err=false;renderModeBoard();if(!$('final').classList.contains('hidden'))renderStand();if(!$('menu').classList.contains('hidden'))menuExtras();if(!$('final').classList.contains('hidden'))renderMini();renderBoard();if(!$('menu').classList.contains('hidden'))menu()}
+    NET.players=fresh;NET.ready=true;NET.err=false;renderModeBoard();syncServerDay();if(!$('final').classList.contains('hidden'))renderStand();if(!$('menu').classList.contains('hidden'))menuExtras();if(!$('final').classList.contains('hidden'))renderMini();renderBoard();if(!$('menu').classList.contains('hidden'))menu()}
   catch(e){NET.err=true;renderBoard();renderModeBoard()}}
 async function initNet(){if(store.claimed&&store.claimed===String(store.handle||'').toLowerCase())NET.uid=store.claimed;
   else if(store.handle&&!store.claimed){const r=await claimName(store.handle);if(r==='taken'){store.handle='';try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}renderLvl();if(!$('menu').classList.contains('hidden'))menu();toast('Choose a new explorer name','Someone else already has your old name.','⚑')}}
@@ -2383,7 +2413,7 @@ function menuExtras(){const box=$('todayBox');if(!box)return;let el=$('standing'
     const c=champion();if(c){const p=NET.players.find(x=>x.id===c);if(p)bits.push(`Last week's champion: ${esc(nameOf(p))}${CROWN}`)}}
   if(bits.length)L.push(`<div class="sbits">${bits.map(b=>`<span>${b}</span>`).join('')}</div>`);
   el.innerHTML=L.join('');const vg=$('vsGo');if(vg)vg.onclick=()=>{ensureAudio();startDaily()};const xg=$('xGo');if(xg)xg.onclick=()=>{DUEL.done=1;startDuel(DUEL.seed,{name:DUEL.name,scores:DUEL.scores})};
-  if(!$('modes').querySelector('[data-m=duel]'))$('modes').insertAdjacentHTML('afterbegin',`<button class="mode duelmode" data-m="duel">${icon('final','#d4ae6a')}<b>1v1 Duel</b><span>Six quick stops. Play them, then send the same six to a friend and compare, stop by stop.</span></button>`);const g=$('duelGo');if(g)g.onclick=()=>{ensureAudio();startStorm()}}
+  if(!$('modes').querySelector('[data-m=duel]'))$('modes').insertAdjacentHTML('afterbegin',`<button class="mode duelmode" data-m="duel">${icon('final','#d4ae6a')}<b>Live 1v1</b><span>Play a friend at the same moment: same question, same clock. Faster and fewer guesses wins.</span></button>`);const g=$('duelGo');if(g)g.onclick=()=>{ensureAudio();startStorm()}}
 setInterval(()=>{if(!$('menu').classList.contains('hidden'))menuExtras()},30000);
 
 /* ---------- challenge links ---------- */
@@ -2531,14 +2561,117 @@ function duelFinal(run){const mine=run.results.map(r=>Math.round(r.pts)),opp=run
   $('dSend').onclick=()=>shareLink(`${pageURL()}#duel=x.${run.seed}.${mine.join('_')}.${encodeURIComponent(store.handle||'A friend')}`,`1v1 on Compass: I scored ${run.total}. Same six stops for you. Beat me:`);
   $('dNew').onclick=()=>startDuel();$('dMenu').onclick=()=>{hideScreens();menu()}}
 const XSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-function closeScreen(id){if(id==='storm')S.on=false;hideScreens();if(G.pz&&!['final','duelScr'].includes(id))return;menu()}
+function closeScreen(id){if(id==='liveScr'&&LV.phase!=='round'&&LV.phase!=='sum')liveLeave(true);if(id==='storm')S.on=false;hideScreens();if(G.pz&&!['final','duelScr'].includes(id))return;menu()}
 function addCloseBtn(sc){const p=sc.querySelector('.panel');if(!p||p.querySelector(':scope>.xbtn'))return;const b=document.createElement('button');b.className='xbtn';b.setAttribute('aria-label','Close');b.innerHTML=XSVG;b.onclick=()=>closeScreen(sc.id);p.prepend(b)}
 document.querySelectorAll('.screen').forEach(sc=>{if(!['menu','intro','duelScr'].includes(sc.id))addCloseBtn(sc)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){const open=[...document.querySelectorAll('.screen')].find(s=>!s.classList.contains('hidden')&&s.id!=='menu'&&s.id!=='intro');if(open){e.stopImmediatePropagation();closeScreen(open.id)}}},true);
 
+/* ======================= v11: live 1v1, globe style switch, one scored daily ======================= */
+/* ---------- the daily counts once: resume where you left off, respect a score already on the server ---------- */
+function saveProg(){const r=G.run;if(!r||r.type!=='daily'||r.replay||r.duel||r.live)return;const n=r.results.length;if(!store.dprog||store.dprog.d!==today||store.dprog.n!==n){store.dprog={d:today,n,total:r.total,results:r.results};save()}}
+function serverHasToday(){if(!NET.ready||!NET.uid)return null;const p=NET.players.find(x=>x.id===NET.uid);return p&&p.days&&p.days[today]?p.days[today]:null}
+function syncServerDay(){const s=serverHasToday();if(s&&store.daily[today]===undefined){store.daily[today]=s.s;store.dayInfo[today]={s:s.s,max:s.max,g:s.g,rk:s.rk};store.posted=store.posted||{};store.posted[today]=1;save();if(!$('menu').classList.contains('hidden'))menu()}}
+
+/* ---------- globe style, one tap away ---------- */
+function renderEarthSw(){document.querySelectorAll('#earthSw button').forEach(b=>b.classList.toggle('on',PREF.earth===b.dataset.v))}
+document.querySelectorAll('#earthSw button').forEach(b=>b.onclick=e=>{e.stopPropagation();PREF.earth=b.dataset.v;savePref();renderEarthSw();renderSettings()});
+renderEarthSw();
+
+/* ---------- live 1v1 over Supabase Realtime ---------- */
+const LIVE_N=6,LIVE_T=15,LIVE_M=90;
+const LV={sb:null,ch:null,code:null,role:null,me:Math.random().toString(36).slice(2,10),oppName:null,oppKey:null,seed:0,rounds:[],i:-1,my:[],op:[],myT:0,opT:0,phase:'idle',tick:0,start:0,limit:0,lastProg:'',oppProg:'',pz:null,opGone:false};
+function loadSB(){return window.supabase?Promise.resolve(window.supabase):new Promise((res,rej)=>{const s=document.createElement('script');s.src='supabase.js';s.onload=()=>window.supabase?res(window.supabase):rej(new Error('no lib'));s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
+function liveRounds(seed){const r=rngFrom(seed),others=shuffle(['lives','table','melody'],r).slice(0,2),tq=shuffle(TRIV.slice(),r);
+  const pick=m=>{const P=m==='lives'?pool(m).filter(p=>!NICHE.has(p.n)):pool(m);return P[Math.floor(r()*P.length)]};
+  const seq=[{k:'t'},{k:'m',m:'globe'},{k:'t'},{k:'m',m:others[0]},{k:'t'},{k:'m',m:others[1]}];let ti=0;
+  return seq.map(x=>x.k==='t'?(q=>({k:'t',q,opts:shuffle([q[1],q[2],q[3],q[4]],r)}))(tq[ti++]):{k:'m',m:x.m,a:pick(x.m)})}
+const lsend=p=>{try{LV.ch&&LV.ch.send({type:'broadcast',event:'m',payload:p})}catch(e){}};
+function liveLink(){return`${pageURL()}#live=${LV.code}`}
+function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+function liveScreen(html){hideScreens();$('liveBody').innerHTML=html;$('liveScr').classList.remove('hidden');addCloseBtn($('liveScr'))}
+function openLive(){liveScreen(`<div class="kicker" style="color:var(--gold)">Live 1v1</div><h2>Play a friend, live</h2>
+  <p class="lede">You both get the same question at the same moment: three quick-fire questions and three maps. Faster and in fewer guesses scores more. Six rounds, highest total wins.</p>
+  <div class="btns"><button class="btn go" id="lvCreate">Create a game</button></div>
+  <div class="lvjoin"><input id="lvCode" maxlength="5" placeholder="Friend's code" autocomplete="off" autocapitalize="characters" aria-label="Game code"><button class="btn" id="lvJoin">Join</button></div>
+  <p class="small" style="margin-top:16px">Can't play at the same time? <a href="#" id="lvAsync">Send a challenge they can play later</a>.</p>`);
+  $('lvCreate').onclick=()=>liveConnect(newCode(),'host');
+  $('lvJoin').onclick=()=>{const c=$('lvCode').value.trim().toUpperCase();if(c.length>=4)liveConnect(c,'guest');else $('lvCode').focus()};
+  $('lvCode').onkeydown=e=>{if(e.key==='Enter')$('lvJoin').click()};
+  $('lvAsync').onclick=e=>{e.preventDefault();startDuel()}}
+async function liveConnect(code,role){liveLeave(true);LV.code=code;LV.role=role;LV.phase='lobby';LV.oppName=null;LV.oppKey=null;LV.opGone=false;
+  liveScreen(role==='host'?`<div class="kicker" style="color:var(--gold)">Live 1v1 · waiting room</div><h2>Your game code</h2><div class="lvcode">${code}</div>
+    <p class="small" style="text-align:center">Send your friend the link, or have them type the code under "Live 1v1".</p>
+    <div class="btns" style="justify-content:center"><button class="btn go" id="lvShare">Send the link</button></div><p class="lvstatus" id="lvStatus"><span class="dot"></span>Connecting…</p>`
+    :`<div class="kicker" style="color:var(--gold)">Live 1v1</div><h2>Joining game ${esc(code)}</h2><p class="lvstatus" id="lvStatus"><span class="dot"></span>Connecting…</p>`);
+  if(role==='host')$('lvShare').onclick=()=>shareLink(liveLink(),`Play Compass with me, live 1v1. Game code ${code}:`);
+  try{const lib=await loadSB();if(!LV.sb)LV.sb=lib.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:false}});
+    const ch=LV.sb.channel('compass-live-'+code,{config:{broadcast:{self:false},presence:{key:LV.me}}});LV.ch=ch;
+    ch.on('broadcast',{event:'m'},({payload})=>onLive(payload));
+    ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState(),others=Object.keys(st).filter(k=>k!==LV.me);
+      if(others.length&&!LV.oppKey){LV.oppKey=others[0];const meta=(st[others[0]]||[])[0]||{};LV.oppName=String(meta.name||'Your friend').slice(0,24);
+        if(LV.role==='host'&&LV.phase==='lobby'){const seed=Math.floor(Math.random()*1e9);lsend({t:'start',seed,name:store.handle||'Explorer'});liveBegin(seed)}
+        else setStatus(`Connected to ${esc(LV.oppName)}. Starting…`)}
+      if(LV.oppKey&&!others.includes(LV.oppKey)&&LV.phase!=='lobby'&&LV.phase!=='over'){LV.opGone=true;toast(`${LV.oppName} left the game`,'Finishing with the scores so far.','⚑');liveOver()}});
+    ch.subscribe(async s=>{if(s==='SUBSCRIBED'){await ch.track({name:store.handle||'Explorer',role});setStatus(role==='host'?'Waiting for your friend to join…':'Connected. Waiting for the host…')}
+      else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')setStatus('Live play can\'t connect right now. Check your internet and try again.',true)})}
+  catch(e){setStatus('Live play can\'t connect right now. Check your internet and try again.',true)}}
+function setStatus(t,bad){const el=$('lvStatus');if(el){el.innerHTML=(bad?'':'<span class="dot"></span>')+t;el.classList.toggle('bad',!!bad)}}
+function liveLeave(quiet){clearInterval(LV.tick);if(LV.ch){try{lsend({t:'bye'});LV.ch.unsubscribe()}catch(e){}LV.ch=null}LV.phase='idle';$('liveBar').classList.add('hidden');$('liveSum').classList.add('hidden');if(!quiet&&G.run&&G.run.live){G.run=null;G.pz=null}}
+function onLive(p){if(!p||typeof p!=='object')return;
+  if(p.t==='start'||p.t==='rematch'){if(p.name)LV.oppName=String(p.name).slice(0,24);if(p.t==='rematch')toast(`${LV.oppName} started a rematch`,'Same rules. Good luck.','⚑');liveBegin(p.seed>>>0)}
+  else if(p.t==='prog'&&p.i===LV.i){LV.oppProg=String(p.s||'').slice(0,40);liveBarUpdate()}
+  else if(p.t==='done'&&typeof p.i==='number'&&p.i>=0&&p.i<LIVE_N&&!LV.op[p.i]){LV.op[p.i]={pts:Math.max(0,Math.min(100,+p.pts||0)),d:String(p.d||'').slice(0,40),pick:p.pick};LV.oppProg=p.i===LV.i?'done':LV.oppProg;liveCheck()}
+  else if(p.t==='bye'&&LV.phase!=='over'&&LV.phase!=='idle'){LV.opGone=true;toast(`${LV.oppName||'Your friend'} left the game`,'Finishing with the scores so far.','⚑');liveOver()}}
+function liveBegin(seed){LV.seed=seed;LV.rounds=liveRounds(seed);LV.i=-1;LV.my=[];LV.op=[];LV.myT=0;LV.opT=0;LV.opGone=false;LV.phase='count';ensureAudio();
+  G.run={type:'live',live:true,stops:[],idx:0,total:0,results:[],purple:false};hideScreens();$('liveBar').classList.remove('hidden');
+  let n=3;const sum=$('liveSum');sum.classList.remove('hidden');const show=()=>{sum.innerHTML=`<div class="lvcount"><small>Live 1v1 vs ${esc(LV.oppName||'your friend')}</small><b>${n}</b></div>`};show();
+  const iv=setInterval(()=>{n--;if(n>0){show();SND.ui('tap',.6)}else{clearInterval(iv);sum.classList.add('hidden');liveRound(0)}},900);
+  clearInterval(LV.tick);LV.tick=setInterval(liveTick,200)}
+function liveRound(i){LV.i=i;LV.phase='round';LV.oppProg='';LV.lastProg='';const R=LV.rounds[i];LV.start=performance.now();LV.limit=R.k==='t'?LIVE_T:LIVE_M;
+  if(R.k==='m'){startMap(R.m,R.a,false);LV.pz=G.pz}else{G.pz={mode:'trivia',done:false,pick:null};LV.pz=G.pz;setVis('globe');renderTrivia()}
+  hud();liveBarUpdate();sfxWhoosh()}
+function renderTrivia(){const R=LV.rounds[LV.i],q=R.q,pz=G.pz,sum=LV.phase==='sum',op=LV.op[LV.i];
+  let h=`<div class="panel"><div class="kicker" style="color:var(--gold)">Live 1v1 · round ${LV.i+1} of ${LIVE_N} · quick-fire</div><h2>${esc(q[0])}</h2><div class="mc">${R.opts.map((o,i)=>{let c='';if(sum){if(o===q[1])c='ok';else if(pz.pick===i)c='bad'}else if(pz.pick===i)c='chosen';return`<button data-i="${i}" class="${c}" ${pz.pick!==null||sum?'disabled':''}>${esc(o)}${sum&&op&&op.pick===i?` <small class="oppick">${esc(LV.oppName||'Friend')}</small>`:''}</button>`}).join('')}</div>`;
+  if(sum)h+=`<p style="margin-top:12px">${esc(q[5])}</p>`;else if(pz.pick!==null)h+=`<p class="small">Locked in. Waiting for ${esc(LV.oppName||'your friend')}…</p>`;
+  $('side').innerHTML=h+'</div>';
+  if(!sum&&pz.pick===null)$('side').querySelectorAll('.mc button').forEach(b=>b.onclick=()=>triviaPick(+b.dataset.i))}
+function triviaPick(i){const pz=G.pz,R=LV.rounds[LV.i];if(!pz||pz.mode!=='trivia'||pz.pick!==null)return;pz.pick=i;const secs=(performance.now()-LV.start)/1000,right=i>=0&&R.opts[i]===R.q[1];
+  const pts=right?Math.round(50+50*Math.max(0,1-secs/LIVE_T)):0;SND.ui('tap',.7);liveDone(pts,i<0?'no answer':right?`right · ${secs.toFixed(1)}s`:'wrong',i);renderTrivia()}
+function mapForceEnd(){const pz=G.pz;if(!pz||pz.done)return;pz.done=true;pz.won=false;finishMap();renderSide()}
+function liveTick(){if(LV.phase!=='round')return;const R=LV.rounds[LV.i],el=(performance.now()-LV.start)/1000;
+  if(R.k==='m'&&G.pz===LV.pz){const n=G.pz.guesses.length,s=G.pz.done?'done':`${n} guess${n===1?'':'es'}`;if(s!==LV.lastProg){LV.lastProg=s;lsend({t:'prog',i:LV.i,s})}
+    if(G.pz.done&&!LV.my[LV.i]){const won=G.pz.won,g=G.pz.guesses.length,pts=won?Math.round((100-12*(g-1))*(.55+.45*Math.max(0,1-el/LIVE_M))):0;liveDone(pts,won?`${g} guess${g===1?'':'es'} · ${Math.round(el)}s`:'not found')}}
+  if(el>=LV.limit&&!LV.my[LV.i]){if(R.k==='m')mapForceEnd();else triviaPick(-1)}
+  if(LV.my[LV.i]&&!LV.op[LV.i]&&el>=LV.limit+10){LV.op[LV.i]={pts:0,d:'no answer'};liveCheck()}
+  liveBarUpdate()}
+function liveDone(pts,d,pick){if(LV.my[LV.i])return;LV.my[LV.i]={pts,d,pick};lsend({t:'done',i:LV.i,pts,d,pick});liveCheck()}
+function liveCheck(){liveBarUpdate();const i=LV.i;if(LV.phase!=='round'||!LV.my[i]||!LV.op[i])return;LV.phase='sum';LV.myT+=LV.my[i].pts;LV.opT+=LV.op[i].pts;hud();
+  const R=LV.rounds[i],a=LV.my[i],b=LV.op[i],lab=R.k==='t'?'Quick-fire':MAPS[R.m].label;if(R.k==='t')renderTrivia();
+  const sum=$('liveSum');sum.innerHTML=`<div class="lvsum"><small>Round ${i+1} · ${lab}</small><div class="lvsr"><div class="${a.pts>=b.pts?'win':''}"><span>You</span><b>+${a.pts}</b><em>${esc(a.d)}</em></div><div class="${b.pts>=a.pts?'win':''}"><span>${esc(LV.oppName||'Friend')}</span><b>+${b.pts}</b><em>${esc(b.d)}</em></div></div><div class="lvtot">${LV.myT} – ${LV.opT}</div></div>`;
+  sum.classList.remove('hidden');if(a.pts>b.pts)SND.win();else if(a.pts<b.pts)SND.ui('thud',.5);
+  setTimeout(()=>{if(LV.phase!=='sum')return;sum.classList.add('hidden');if(i+1<LIVE_N)liveRound(i+1);else liveOver()},R.k==='t'?4200:3600)}
+function liveBarUpdate(){const b=$('liveBar');if(b.classList.contains('hidden'))return;const R=LV.rounds[LV.i],el=LV.i>=0?(performance.now()-LV.start)/1000:0,left=R&&LV.phase==='round'?Math.max(0,Math.ceil(LV.limit-el)):null;
+  const opp=esc(LV.oppName||'Friend'),os=LV.phase!=='round'?'':LV.op[LV.i]?'answered':LV.oppProg==='done'?'answered':LV.oppProg?LV.oppProg:'thinking…';
+  b.innerHTML=`<span class="lvlive"><i></i>Live</span><span>Round ${Math.max(1,LV.i+1)}/${LIVE_N}</span>${left!==null?`<span class="lvclock ${left<=5?'low':''}">${left}s</span>`:''}<span class="lvscore"><b>${LV.myT}</b> You · ${opp} <b>${LV.opT}</b></span>${os?`<span class="lvopp">${opp}: ${esc(os)}</span>`:''}<button class="lvleave" id="lvLeave">Leave</button>`;
+  $('lvLeave').onclick=()=>{liveLeave();menu()}}
+function liveOver(){if(LV.phase==='over')return;LV.phase='over';clearInterval(LV.tick);$('liveSum').classList.add('hidden');$('liveBar').classList.add('hidden');stopAudio();
+  const d=LV.myT-LV.opT,opp=esc(LV.oppName||'Your friend');store.liveGames=(store.liveGames||0)+1;if(d>0)store.liveWins=(store.liveWins||0)+1;save();
+  const rows=LV.rounds.map((R,i)=>{const a=LV.my[i],b=LV.op[i];if(!a&&!b)return'';return`<div><span>${R.k==='t'?'Quick-fire':MAPS[R.m].label}</span><b class="${a&&b&&a.pts>b.pts?'up':''}">${a?a.pts:'–'}</b><b class="${a&&b&&b.pts>a.pts?'up':''}">${b?b.pts:'–'}</b></div>`}).join('');
+  G.pz=null;G.run=null;hud();
+  liveScreen(`<div class="kicker" style="color:var(--gold)">Live 1v1${LV.opGone?' · ended early':''}</div><h2>${d>0?'You win':d<0?`${opp} wins`:'A dead heat'}</h2>
+    <div class="duelbig"><div class="${d>=0?'win':''}"><b>${LV.myT}</b><span>You</span></div><i>vs</i><div class="${d<=0?'win':''}"><b>${LV.opT}</b><span>${opp}</span></div></div>
+    <div class="dtable"><div class="dh"><span>Round</span><span>You</span><span>${opp}</span></div>${rows}</div>
+    <p class="small" style="text-align:center">Live record: ${store.liveWins||0} win${(store.liveWins||0)===1?'':'s'} in ${store.liveGames} game${store.liveGames===1?'':'s'}.</p>
+    <div class="btns">${LV.ch&&!LV.opGone?'<button class="btn go" id="lvRe">Rematch</button>':''}<button class="btn" id="lvNew">New game</button><button class="btn" id="lvMenu">Menu</button></div>`);
+  if(d>0)setTimeout(()=>{celebrate(true);SND.win()},300);
+  const re=$('lvRe');if(re)re.onclick=()=>{const seed=Math.floor(Math.random()*1e9);lsend({t:'rematch',seed,name:store.handle||'Explorer'});liveBegin(seed)};
+  $('lvNew').onclick=()=>{liveLeave(true);openLive()};$('lvMenu').onclick=()=>{liveLeave(true);hideScreens();menu()}}
+(function(){const m=location.hash.match(/^#live=([A-Z0-9]{4,6})$/i);if(!m)return;LV.auto=m[1].toUpperCase();store.onb=1;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
+function liveAuto(){if(LV.auto){const c=LV.auto;LV.auto=null;liveConnect(c,'guest')}}
+
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__cxDebug&&(window.__cx={G,store,startPractice,startDaily,startStorm,submit,findGuess,lockChrono,forceStormEnd:()=>{S.t=0}});
-resize();renderLvl();menu();hud();introMaybe();requestAnimationFrame(frame);initNet();
+window.__cxDebug&&(window.__cx={G,store,startPractice,startDaily,startStorm,submit,findGuess,lockChrono,forceStormEnd:()=>{S.t=0},LV,liveBegin,onLive});
+resize();renderLvl();menu();hud();if(LV.auto)liveAuto();else introMaybe();requestAnimationFrame(frame);initNet();
 }
 </script>
 </body>

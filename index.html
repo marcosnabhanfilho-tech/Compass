@@ -407,6 +407,21 @@ body.largetext{zoom:1.125}
 .rcell b.cal{font:600 13px Inter,sans-serif;color:var(--dim);margin-top:4px}
 .rcell small{font-size:11.5px;color:var(--faint)}.rcell small.up{color:var(--gold)}
 @media(max-width:600px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.xbtn{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.03);display:grid;place-items:center;cursor:pointer;z-index:2;padding:0;transition:background-color .2s,border-color .2s}
+.xbtn svg{width:16px;height:16px;stroke:var(--dim);stroke-width:2;stroke-linecap:round;fill:none}
+.xbtn:hover{border-color:rgba(212,174,106,.55)}.xbtn:hover svg{stroke:var(--ink)}
+.screen .panel>.kicker{padding-right:48px}
+.duelbig{display:flex;align-items:center;justify-content:center;gap:22px;margin:14px 0 6px}
+.duelbig div{display:grid;justify-items:center;gap:2px;min-width:110px;padding:12px 16px;border-radius:16px;border:1px solid var(--line)}
+.duelbig div.win{border-color:rgba(212,174,106,.55);background:rgba(212,174,106,.07)}
+.duelbig b{font:560 44px/1 Fraunces,serif;font-variant-numeric:tabular-nums}.duelbig span{font-size:12.5px;color:var(--dim)}.duelbig i{font:italic 500 18px Fraunces,serif;color:var(--faint)}
+.dtable{display:grid;gap:4px;margin:14px 0}
+.dtable>div{display:grid;grid-template-columns:1fr 70px 90px;gap:8px;align-items:center;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.025);font-size:14px}
+.dtable>div.dh{background:none;font:600 10.5px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:0 12px}
+.dtable b{font:560 18px Fraunces,serif;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}.dtable b.up{color:var(--gold)}
+.dtable .dh span:not(:first-child){text-align:right}
+.mode.duelmode{border-color:rgba(212,174,106,.35);background:linear-gradient(135deg,rgba(212,174,106,.08),rgba(255,255,255,.02))}
+.why{margin:10px 0 6px;padding:10px 12px;border-left:2px solid var(--gold);background:rgba(212,174,106,.06);border-radius:0 10px 10px 0}.why b{display:block;font:600 10.5px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
 </style>
 </head>
 <body>
@@ -485,6 +500,7 @@ body.largetext{zoom:1.125}
   </div>
 </section>
 
+<section class="screen hidden" id="duelScr"><div class="panel" style="width:min(600px,100%)"><div id="duelBody"></div></div></section>
 <section class="screen hidden" id="intro"><div class="panel" style="width:min(560px,100%)" id="introBody"></div></section>
 <section class="screen hidden" id="settings">
   <div class="panel" style="width:min(600px,100%)">
@@ -1276,6 +1292,240 @@ const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Strin
 const today=ds(new Date());
 const dayDiff=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
 const dayNum=dayDiff('2026-11-24',today)+1;
+
+/* ---------- v10 content: broader people, why they matter, better Gauge questions ---------- */
+const P3=[
+["Confucius",-551,-479,"Qufu, China",35.6,116.99,"Philosopher",["Taught that good government begins with personal virtue and duty to family.","His students collected his sayings as the Analects.","Spent years wandering between rival states, looking for a ruler who would listen."],"Exams based on his texts chose China's officials for about 1,300 years."],
+["Gautama Buddha",-563,-483,"Lumbini, Nepal",27.47,83.28,"Philosopher",["Born a prince, he left his palace after seeing old age, sickness and death.","Taught the Four Noble Truths and the Eightfold Path.","Is said to have reached enlightenment under a fig tree at Bodh Gaya."],"His teaching spread along trade routes to become a religion of hundreds of millions."],
+["Plato",-428,-348,"Athens, Greece",37.98,23.73,"Philosopher",["Wrote dialogues starring his teacher Socrates.","Founded the Academy, which lasted for centuries.","Imagined a city ruled by philosopher-kings in The Republic."],"Alfred North Whitehead called European philosophy a series of footnotes to him."],
+["Cleopatra",-69,-30,"Alexandria, Egypt",31.2,29.92,"Ruler",["Last active ruler of the Ptolemaic kingdom of Egypt.","Allied first with Julius Caesar, then with Mark Antony.","The first of her Greek-speaking dynasty to learn Egyptian."],"She lived closer in time to the Moon landing than to the building of the Great Pyramid."],
+["Genghis Khan",1162,1227,"Khentii Mountains, Mongolia",48.8,110.0,"Ruler",["United the Mongol tribes in 1206.","Founded the largest contiguous land empire in history.","His relay riders carried messages across Asia at remarkable speed."],"His empire linked China and Europe, opening the routes Marco Polo later travelled."],
+["Avicenna",980,1037,"Bukhara, Uzbekistan",39.77,64.42,"Scientist",["Wrote The Canon of Medicine.","Served as physician and minister at Persian courts.","Also wrote major works of philosophy and logic."],"His Canon was a standard medical textbook in Europe for about 500 years."],
+["Rumi",1207,1273,"Balkh, Afghanistan",36.76,66.9,"Writer",["Settled in Konya, in present-day Turkey.","His followers became the whirling dervishes.","Wrote the Masnavi, a vast poem in Persian."],"Eight centuries later he is one of the best-selling poets in the United States."],
+["Johannes Gutenberg",1400,1468,"Mainz, Germany",50.0,8.27,"Inventor",["A goldsmith by training.","Developed movable metal type and an oil-based ink.","Printed a famous Bible around 1455."],"Within 50 years of his press, Europe had printed millions of books."],
+["Christopher Columbus",1451,1506,"Genoa, Italy",44.41,8.93,"Explorer",["Sailed for the Spanish crown, not his native Genoa.","Believed he could reach Asia by sailing west.","Reached the Caribbean in 1492."],"His voyages began lasting contact between Europe and the Americas, with vast consequences for both."],
+["Martin Luther",1483,1546,"Eisleben, Germany",51.53,11.55,"Philosopher",["Was an Augustinian friar and professor of theology.","Challenged the sale of indulgences in 1517.","Translated the Bible into everyday German."],"His translation helped standardise the German language."],
+["Adam Smith",1723,1790,"Kirkcaldy, Scotland",56.11,-3.16,"Philosopher",["Taught moral philosophy at Glasgow.","Used a pin factory to explain the division of labour.","Wrote The Wealth of Nations in 1776."],"His 'invisible hand' still frames almost every debate about markets."],
+["George Washington",1732,1799,"Westmoreland County, Virginia, USA",38.19,-76.92,"Ruler",["Commanded the Continental Army.","Presided over the Constitutional Convention.","Stepped down after two terms as president."],"His voluntary exit after two terms set a precedent that held until 1940."],
+["Katsushika Hokusai",1760,1849,"Edo (Tokyo), Japan",35.68,139.69,"Painter",["Changed his artistic name more than 30 times.","Made the series Thirty-six Views of Mount Fuji.","Created The Great Wave off Kanagawa."],"Japanese prints like his inspired Monet, Van Gogh and Debussy."],
+["Karl Marx",1818,1883,"Trier, Germany",49.75,6.64,"Philosopher",["Lived most of his adult life in exile in London.","Co-wrote The Communist Manifesto with Friedrich Engels.","Wrote Das Kapital."],"Governments claiming his ideas ruled about a third of humanity in the 20th century."],
+["Florence Nightingale",1820,1910,"Florence, Italy",43.77,11.26,"Scientist",["Was named after the city where she was born.","Nursed soldiers in the Crimean War.","Used statistical charts to show most soldiers died of disease, not wounds."],"Her 'rose diagrams' are a landmark in the history of data visualisation."],
+["Mark Twain",1835,1910,"Florida, Missouri, USA",39.49,-91.79,"Writer",["Worked as a riverboat pilot on the Mississippi.","His pen name is a call for river depth.","Wrote Adventures of Huckleberry Finn."],"Hemingway said all modern American literature comes from Huckleberry Finn."],
+["Thomas Edison",1847,1931,"Milan, Ohio, USA",41.3,-82.6,"Inventor",["Held more than 1,000 US patents.","Built an invention laboratory at Menlo Park.","Invented the phonograph."],"Menlo Park is often called the first industrial research laboratory."],
+["Sigmund Freud",1856,1939,"Příbor, Czech Republic",49.64,18.14,"Scientist",["Spent most of his career in Vienna.","Founded psychoanalysis.","Wrote The Interpretation of Dreams."],"Everyday words like ego, denial and 'Freudian slip' come from his work."],
+["Mahatma Gandhi",1869,1948,"Porbandar, India",21.64,69.6,"Leader",["Trained as a lawyer in London.","Spent two decades campaigning for Indians' rights in South Africa.","Led the Salt March in 1930."],"His non-violent resistance inspired civil-rights movements around the world."],
+["Nelson Mandela",1918,2013,"Mvezo, South Africa",-31.93,28.64,"Leader",["Spent 27 years in prison.","Shared the Nobel Peace Prize in 1993.","Became South Africa's first democratically elected president."],"He chose reconciliation over revenge, and the transition avoided civil war."],
+["Martin Luther King Jr.",1929,1968,"Atlanta, USA",33.75,-84.39,"Leader",["Was a Baptist minister.","Led the Montgomery bus boycott.","Gave the 'I Have a Dream' speech in Washington."],"At 35 he was then the youngest man to win the Nobel Peace Prize."],
+["Stephen Hawking",1942,2018,"Oxford, England",51.75,-1.26,"Scientist",["Was diagnosed with motor neurone disease at 21.","Showed that black holes should give off radiation.","Wrote A Brief History of Time."],"He was born 300 years to the day after Galileo died."]];
+if(today>='2026-12-15')people.push(...P3.map(([n,b,d,place,lat,lon,f,clues,fact])=>({n,b,d,place,lat,lon,f,clues,fact})));
+/* people kept for practice, but no longer chosen for the shared daily (from 15 Dec 2026) */
+const NICHE=new Set(['Tarsila do Amaral','Machado de Assis','Pedro II of Brazil','Carlos Gomes','Chiquinha Gonzaga','Aleijadinho','Cândido Portinari','Oswaldo Cruz','Carlos Chagas','Eça de Queirós','José de Alencar','Clarice Lispector','João Guimarães Rosa','Carlos Drummond de Andrade','Padre Antônio Vieira','José de Anchieta','Irmã Dulce','Pedro I of Brazil','Princess Isabel','Pedro Álvares Cabral','John Henry Newman','Bernard of Clairvaux','Dominic','Anthony of Padua','Catherine of Siena','John of the Cross','Thérèse of Lisieux','Padre Pio','Maximilian Kolbe','Giovanni Pierluigi da Palestrina','Alberto Santos-Dumont','Heitor Villa-Lobos','Luís de Camões','Henry Purcell','Clara Schumann','Georges Lemaître']);
+const WHY={
+'Johann Sebastian Bach':'Musicians still learn harmony from his chorales; almost every composer after him studied his work.',
+'Wolfgang Amadeus Mozart':'The model of Classical-era clarity, and the benchmark for musical genius ever since.',
+'Ludwig van Beethoven':'Bridged the Classical and Romantic eras and made the composer an independent artist, not a servant.',
+'Frédéric Chopin':'Turned the piano into an intimate, singing instrument; his pieces are still core repertoire for every pianist.',
+'Giuseppe Verdi':'His operas became anthems of Italian unification and fill opera houses to this day.',
+'Richard Wagner':'Changed opera, harmony and even film music; the "leitmotif" in movie scores comes from him.',
+'Pyotr Ilyich Tchaikovsky':'Swan Lake and The Nutcracker are why ballet has a Christmas season.',
+'Claude Debussy':'Broke with traditional harmony and opened the door to 20th-century music and film soundscapes.',
+'Hildegard of Bingen':'One of the earliest composers known by name, and a rare medieval woman writing on science and medicine.',
+'Leonardo da Vinci':'The archetype of the "Renaissance man": art, anatomy and engineering in one notebook.',
+'Michelangelo':'The Sistine Chapel and David set the standard for the human figure in Western art.',
+'Caravaggio':'His dramatic light and shadow changed painting, and photography and cinema still borrow it.',
+'Diego Velázquez':'Las Meninas is one of the most studied paintings ever made; Picasso painted 58 versions of it.',
+'Rembrandt':'The master of the self-portrait; his paintings show how light can carry emotion.',
+'Johannes Vermeer':'His quiet domestic scenes, like Girl with a Pearl Earring, show the power of light and stillness.',
+'Claude Monet':'Gave Impressionism its name and changed how painters looked at light and colour.',
+'Vincent van Gogh':'Sold almost nothing in his life, then became the most loved painter in the world.',
+'Pablo Picasso':'Co-invented Cubism and kept reinventing modern art for 70 years.',
+'Frida Kahlo':'Her self-portraits made personal pain and Mexican identity into world-famous art.',
+'Galileo Galilei':'Turned the telescope to the sky and helped found modern experimental science.',
+'Nicolaus Copernicus':'Moved the Sun to the centre; "Copernican revolution" now means any total change of perspective.',
+'Isaac Newton':'His laws of motion and gravity still put satellites into orbit.',
+'Ada Lovelace':'Wrote what is often called the first computer program, a century before computers existed.',
+'Charles Darwin':'Natural selection is the foundation of modern biology and medicine.',
+'Gregor Mendel':'His pea experiments founded genetics, the basis of everything from DNA tests to crop breeding.',
+'Louis Pasteur':'Germ theory, vaccines and pasteurised milk: he saved more lives than almost anyone.',
+'Nikola Tesla':'Alternating current, the system that powers your home, was his design.',
+'Marie Curie':'The only person to win Nobel Prizes in two different sciences, and a pioneer of radiation research.',
+'Albert Einstein':'Relativity is why GPS is accurate, and E = mc² explains how stars shine.',
+'Socrates':'Never wrote a word, yet his habit of questioning everything is the root of Western philosophy.',
+'Aristotle':'Founded logic and wrote on almost every subject; his ideas shaped universities for 2,000 years.',
+'Augustine of Hippo':'His Confessions is often called the first autobiography, and his thought shaped Western Christianity.',
+'Francis of Assisi':'Patron saint of animals and ecology; the modern Pope took his name.',
+'Thomas Aquinas':'Joined Aristotle\'s philosophy with Christian theology; still the backbone of Catholic thought.',
+'Joan of Arc':'A teenage peasant who turned the Hundred Years\' War, and France\'s national heroine.',
+'Ignatius of Loyola':'Founded the Jesuits, who built one of the world\'s largest networks of schools and universities.',
+'Teresa of Ávila':'A reformer and mystic whose writings are classics of Spanish literature.',
+'Dante Alighieri':'The Divine Comedy made Tuscan the basis of the Italian language.',
+'Miguel de Cervantes':'Don Quixote is often called the first modern novel.',
+'William Shakespeare':'Gave English hundreds of words and phrases and remains the most performed playwright on Earth.',
+'Jane Austen':'Invented the modern romantic comedy; her plots are still remade in films every decade.',
+'Fyodor Dostoevsky':'Explored guilt, faith and freedom so deeply that psychologists and philosophers still quote him.',
+'Leo Tolstoy':'War and Peace and Anna Karenina regularly top lists of the greatest novels ever written.',
+'G. K. Chesterton':'Master of paradox whose detective Father Brown and essays still influence writers.',
+'J. R. R. Tolkien':'Created modern fantasy; every elf and dwarf in games and films descends from Middle-earth.',
+'C. S. Lewis':'One of the most influential Christian writers of the 20th century, and author of Narnia.',
+'Edmund Burke':'Considered the founder of modern conservatism; his warnings about the French Revolution proved prophetic.',
+'Alexis de Tocqueville':'Democracy in America is still the classic outsider\'s guide to how American democracy works.',
+'Alexander the Great':'Spread Greek culture from Egypt to India; dozens of cities were named Alexandria.',
+'Julius Caesar':'His rise ended the Roman Republic; our calendar and the words kaiser and tsar come from him.',
+'Elizabeth I':'Her reign saw Shakespeare and the defeat of the Spanish Armada, a golden age for England.',
+'Napoleon Bonaparte':'His legal code still underlies the law of France and many other countries.',
+'Abraham Lincoln':'Preserved the United States and ended slavery; the Gettysburg Address is a model of short speeches.',
+'Marco Polo':'His account of China gave Europeans their first detailed picture of Asia and inspired Columbus.',
+'Ferdinand Magellan':'His expedition was the first to sail around the world, proving how big the Pacific really is.',
+'Claudio Monteverdi':'Wrote one of the first great operas, L\'Orfeo, at the birth of the art form.',
+'George Frideric Handel':'His Messiah is one of the most performed works in history; audiences still stand for the Hallelujah.',
+'Antonio Vivaldi':'The Four Seasons is among the most recorded pieces of classical music.',
+'Joseph Haydn':'Called the father of the symphony and the string quartet.',
+'Franz Schubert':'Wrote over 600 songs and made the art song a serious form, all before dying at 31.',
+'Felix Mendelssohn':'Revived Bach\'s music after decades of neglect, and wrote the Wedding March.',
+'Franz Liszt':'The first superstar performer; he invented the solo piano recital.',
+'Johannes Brahms':'Kept Classical form alive in the Romantic age; his Lullaby is sung worldwide.',
+'Antonín Dvořák':'His New World Symphony is one of the most popular symphonies ever; Neil Armstrong reportedly took a recording of it to the Moon.',
+'Edvard Grieg':'Put Norway\'s folk music on the world stage; his melodies are everywhere in film and advertising.',
+'Gustav Mahler':'His vast symphonies foreshadowed modern film scores.',
+'Giacomo Puccini':'La Bohème and Madama Butterfly are among the most performed operas in the world.',
+'Sergei Rachmaninoff':'His lush piano concertos are some of the most loved in the repertoire.',
+'Jean Sibelius':'Finlandia became a symbol of Finnish independence.',
+'Maurice Ravel':'Boléro is one long crescendo, and a masterclass in orchestration.',
+'Igor Stravinsky':'The Rite of Spring caused a riot in 1913 and launched modern music.',
+'Antônio Carlos Jobim':'Co-created bossa nova; The Girl from Ipanema is one of the most recorded songs ever.',
+'Giotto':'Gave painted figures real weight and emotion, starting the road to the Renaissance.',
+'Raphael':'His School of Athens is the classic image of ancient philosophy.',
+'Albrecht Dürer':'Made printmaking a fine art; his rhinoceros woodcut shaped Europe\'s image of the animal for centuries.',
+'Titian':'Master of colour who set the template for the European portrait.',
+'El Greco':'His elongated, visionary figures look modern centuries early.',
+'Gian Lorenzo Bernini':'Shaped the look of Baroque Rome, including St Peter\'s Square.',
+'Francisco Goya':'His war scenes are among the first images of the horror of modern war.',
+'J. M. W. Turner':'Painted light and storms so freely that he anticipated Impressionism.',
+'Édouard Manet':'His scandalous paintings opened the way to modern art.',
+'Paul Cézanne':'Picasso called him "the father of us all": he bridged Impressionism and Cubism.',
+'Gustav Klimt':'The Kiss is one of the most reproduced images in the world.',
+'Antoni Gaudí':'The Sagrada Família, still being built, is the most visited monument in Spain.',
+'Oscar Niemeyer':'Designed Brasília and the UN headquarters; his curves redefined modern architecture.',
+'Archimedes':'Found the principle of buoyancy and the lever, and estimated pi with remarkable accuracy.',
+'Muhammad ibn Musa al-Khwarizmi':'The words algebra and algorithm come from his book and his name.',
+'Johannes Kepler':'His laws of planetary motion are still used to plan space missions.',
+'Blaise Pascal':'Built an early calculator and co-founded probability theory, the basis of insurance and statistics.',
+'Gottfried Wilhelm Leibniz':'Invented calculus notation and the binary system that computers use.',
+'Leonhard Euler':'Wrote more mathematics than almost anyone; e, i and π symbols owe their use to him.',
+'Carl Friedrich Gauss':'The "prince of mathematicians"; the bell curve is named after him.',
+'Michael Faraday':'Discovered electromagnetic induction, the principle behind every electric generator.',
+'James Clerk Maxwell':'His equations unified electricity, magnetism and light and made radio possible.',
+'Antoine Lavoisier':'The father of modern chemistry: he named oxygen and hydrogen.',
+'Carl Linnaeus':'Gave every living thing a two-part Latin name, a system still used today.',
+'Alessandro Volta':'Built the first battery; the volt is named after him.',
+'Alexander von Humboldt':'Founded modern geography and ecology; more places and species are named after him than after anyone else.',
+'Srinivasa Ramanujan':'Self-taught genius whose formulas are still being proved and used.',
+'Alan Turing':'Laid the foundations of computer science and helped break the Enigma code.',
+'Cicero':'His Latin prose became the model for European writing for 1,500 years.',
+'Seneca':'His letters on Stoic philosophy are still read as practical guides to living well.',
+'Marcus Aurelius':'His private notes, the Meditations, are one of the most popular books on self-discipline.',
+'Michel de Montaigne':'Invented the essay as a form.',
+'Molière':'French is called "the language of Molière"; his comedies are still staged everywhere.',
+'Johann Wolfgang von Goethe':'Germany\'s national poet; Faust is a cornerstone of world literature.',
+'Victor Hugo':'Les Misérables and Notre-Dame de Paris made him France\'s best-loved writer.',
+'Charles Dickens':'His novels shaped how we picture Christmas and Victorian poverty.',
+'Franz Kafka':'"Kafkaesque" describes any absurd, nightmarish bureaucracy.',
+'Jorge Luis Borges':'His labyrinths and infinite libraries anticipated the internet age.',
+'Gabriel García Márquez':'One Hundred Years of Solitude made magical realism famous worldwide.',
+'Fernando Pessoa':'Wrote under dozens of invented personas; he is Portugal\'s great modern poet.',
+'Benedict of Nursia':'His Rule organised Western monasteries, which preserved learning through the Middle Ages.',
+'Francis Xavier':'Carried Christianity to India and Japan; one of history\'s great missionaries.',
+'John Paul II':'Played a key role in the peaceful fall of communism in Eastern Europe.',
+'Constantine the Great':'Legalised Christianity and founded Constantinople, today\'s Istanbul.',
+'Justinian I':'His law code is the foundation of civil law in much of Europe and Latin America.',
+'Saladin':'Respected by friends and enemies alike, he became a symbol of chivalry in East and West.',
+'Isabella I of Castile':'Sponsored Columbus and helped unite Spain.',
+'Henry the Navigator':'Launched the Age of Discovery by sponsoring Portuguese voyages down Africa\'s coast.',
+'Vasco da Gama':'First to sail from Europe to India, opening the sea route to Asia.',
+'Suleiman the Magnificent':'Led the Ottoman Empire at its height, as lawgiver as well as conqueror.',
+'Peter the Great':'Westernised Russia and founded St Petersburg.',
+'Catherine the Great':'Expanded Russia and corresponded with Voltaire; the longest-ruling female leader of Russia.',
+'Maria Theresa':'Reformed Austria\'s schools and army and was mother of Marie Antoinette.',
+'Queen Victoria':'Gave her name to an era of industry and empire.',
+'Simón Bolívar':'Liberated six present-day countries from Spanish rule; Bolivia is named after him.',
+'Giuseppe Garibaldi':'The hero of Italian unification.',
+'Otto von Bismarck':'Unified Germany and created the first modern welfare state.',
+'Winston Churchill':'Led Britain through the Second World War and won the Nobel Prize in Literature.',
+'Ernest Shackleton':'Brought all his men home after their ship was crushed by Antarctic ice: the classic study in leadership.',
+'Roald Amundsen':'First to reach the South Pole, thanks to meticulous planning.',
+'Ibn Battuta':'Travelled about 120,000 km across Africa and Asia, further than Marco Polo.',
+'Zheng He':'Led China\'s huge treasure fleets to Africa decades before Columbus sailed.',
+'Confucius':'Confucian ideas on family, duty and education still shape life across East Asia.',
+'Gautama Buddha':'Buddhism shapes the lives of hundreds of millions, and mindfulness practice comes from it.',
+'Plato':'His Republic is still the starting point for questions about justice and government.',
+'Cleopatra':'Her alliance with Rome decided the end of ancient Egypt\'s independence.',
+'Genghis Khan':'His conquests reshaped Asia and connected East and West for trade.',
+'Avicenna':'A key figure of the Islamic Golden Age, linking Greek science to medieval Europe.',
+'Rumi':'His poems on love and longing speak across cultures eight centuries later.',
+'Johannes Gutenberg':'The printing press made books cheap and fuelled the Reformation and the Scientific Revolution.',
+'Christopher Columbus':'1492 is the dividing line between the old world and the new for both sides of the Atlantic.',
+'Martin Luther':'Started the Protestant Reformation, which split Western Christianity.',
+'Adam Smith':'Founded modern economics.',
+'George Washington':'Set the example of peacefully giving up power.',
+'Katsushika Hokusai':'The Great Wave is one of the most recognised images in art.',
+'Karl Marx':'Whether admired or criticised, his ideas shaped the politics of the 20th century.',
+'Florence Nightingale':'Founded modern nursing and showed how data can change policy.',
+'Mark Twain':'America\'s great humorist, still quoted on nearly everything.',
+'Thomas Edison':'Recorded sound, practical electric light and movie cameras came from his labs.',
+'Sigmund Freud':'Changed how we talk about the mind, even where his theories are disputed.',
+'Mahatma Gandhi':'Led India to independence through non-violence.',
+'Nelson Mandela':'Ended apartheid and became a global symbol of forgiveness.',
+'Martin Luther King Jr.':'Led the American civil-rights movement to landmark laws ending legal segregation.',
+'Stephen Hawking':'Made cosmology popular and revealed how black holes behave.'};
+/* Gauge question bank: things worth knowing, each with why it matters */
+const GQ=[
+['How tall is the Eiffel Tower, including its antennas?','m','log',50,2000,330,'Built for the 1889 World\'s Fair and meant to be temporary, it was saved because it was useful as a radio antenna.'],
+['How tall is the Burj Khalifa in Dubai?','m','log',100,3000,828,'The tallest building in the world since 2010: more than twice the height of the Empire State Building.'],
+['How tall was the Great Pyramid of Giza when it was built?','m','log',20,1000,146.6,'It was the tallest human-made structure on Earth for nearly 4,000 years.'],
+['How wide is the dome of the Pantheon in Rome?','m','log',5,200,43.3,'Built around 125 AD, it is still the largest unreinforced concrete dome in the world.'],
+['How long is the Great Wall of China, counting all its branches?','km','log',500,100000,21196,'A 2012 survey counted 21,196 km. It is not visible to the naked eye from space, despite the myth.'],
+['How many spectators could the Colosseum hold?','people','log',2000,500000,50000,'About as many as a large modern football stadium, and it could be filled or emptied in minutes.'],
+['How long is the main span of the Golden Gate Bridge?','m','log',100,5000,1280,'The longest suspension span in the world when it opened in 1937.'],
+['How many people worked on the Taj Mahal?','people','log',500,500000,20000,'Around 20,000 workers and 1,000 elephants built it as a tomb for Shah Jahan\'s wife.'],
+['How far is the Moon from Earth, on average?','km','log',10000,10000000,384400,'Light covers it in just over a second; all the other planets could fit in the gap.'],
+['How many minutes does sunlight take to reach Earth?','minutes','log',.1,1000,8.3,'When you look at the Sun, you see it as it was about 8 minutes ago.'],
+['How old is the universe?','billion years','log',.1,1000,13.8,'Measured from the cosmic microwave background, the oldest light we can see.'],
+['How many bones are in an adult human body?','bones','log',20,2000,206,'Babies are born with around 300; many fuse together as we grow.'],
+['How many neurons are in the human brain?','billion','log',.1,10000,86,'Roughly as many as there are stars in a smallish galaxy.'],
+['How high is the summit of Mount Everest?','m','log',1000,50000,8849,'Remeasured jointly by Nepal and China in 2020.'],
+['How deep is the deepest point of the ocean, the Challenger Deep?','m','log',500,100000,10935,'Deeper than Everest is tall. Only a few people have ever been to the bottom.'],
+['How fast does light travel, in kilometres per second?','km/s','log',1000,10000000,299792,'Nothing with mass can reach it, which is why the universe has a speed limit.'],
+['At what temperature does water boil on top of Everest?','°C','lin',40,110,70,'Lower air pressure means lower boiling point, which is why cooking takes longer at altitude.'],
+['How many languages are spoken in the world today?','languages','log',100,100000,7100,'Ethnologue counts about 7,100. Around 40% are endangered.'],
+['How many people have ever lived on Earth?','billion','log',1,10000,117,'About 117 billion, so roughly 7% of all humans who ever lived are alive now.'],
+['What share of the world\'s people live in cities?','%','lin',0,100,57,'It passed 50% around 2007 for the first time in history.'],
+['What share of Earth\'s surface is covered by water?','%','lin',0,100,71,'And about 97% of that water is salty.'],
+['How long is the Panama Canal?','km','log',5,2000,82,'It saves ships a 13,000 km trip around South America.'],
+['How big is the Sahara Desert?','million km²','log',.1,100,9.2,'About the size of the United States or China.'],
+['How many works did Mozart write, by the Köchel catalogue?','works','log',20,10000,626,'He wrote all of them before dying at 35.'],
+['How many children did J. S. Bach have?','children','lin',0,30,20,'Several became important composers themselves.'],
+['How many words are in Shakespeare\'s complete works?','words','log',10000,10000000,884000,'He used about 30,000 different words and is credited with the first recorded use of hundreds of them.'],
+['How many people visit the Louvre in a year?','million','log',.1,100,8.9,'The most visited art museum in the world.'],
+['How many people live in the Vatican City?','people','log',50,1000000,800,'The world\'s smallest country, under half a square kilometre.'],
+['How much of the world\'s oxygen comes from the ocean, mostly from plankton?','%','lin',0,100,50,'Tiny marine plants and bacteria produce about half of it.'],
+['How many years did Plato\'s Academy last?','years','log',10,3000,300,'Founded around 387 BC, it lasted about three centuries; the word "academic" comes from it.']];
+const GQYEAR=[
+['When was the Hagia Sophia completed?',537,'For nearly a thousand years it was the largest cathedral in the world.'],
+['When did construction of the Sagrada Família begin?',1882,'More than 140 years later, it is still not finished.'],
+['When was the Parthenon completed?',-432,'Its proportions have guided classical architecture ever since.'],
+['When did Gutenberg print his Bible?',1455,'The start of mass communication in Europe.'],
+['When was the Magna Carta sealed?',1215,'A first limit on a king\'s power, quoted in constitutions worldwide.'],
+['When were the first ancient Olympic Games held?',-776,'The Greeks dated years by Olympiads.'],
+['When did Plato found his Academy in Athens?',-387,'Often called the first university.'],
+['When was the first modern Olympics held?',1896,'In Athens, as a revival of the ancient Games.'],
+['When did Columbus first reach the Americas?',1492,'The start of the Columbian Exchange of crops, animals and diseases.'],
+['When did the Berlin Wall fall?',1989,'The symbolic end of the Cold War division of Europe.'],
+['When did Copernicus publish his Sun-centred system?',1543,'The year often given for the start of the Scientific Revolution.'],
+['When was Newton\'s Principia published?',1687,'It laid out the laws of motion and universal gravitation.']];
+function gaugeBank(q){const[pr,unit,scale,min,max,truth,fact]=q;const nf=v=>v>=100?Math.round(v).toLocaleString():v>=10?v.toFixed(1).replace(/\.0$/,''):v.toFixed(2).replace(/0$/,'');
+  return{prompt:pr,unit,scale,min,max,truth,fmt:v=>`${nf(v)} ${unit}`,score:scale==='log'?v=>100*Math.exp(-Math.abs(Math.log(v/truth))/.45):v=>100*Math.exp(-.5*((v-truth)/Math.max(4,(max-min)*.07))**2),fact}}
+function gaugeYear(r){const[pr,y,fact]=GQYEAR[Math.floor(r()*GQYEAR.length)];return{prompt:pr,unit:'',scale:'year',min:-3000,max:2025,truth:y,fmt:v=>fmtYear(Math.round(v)),score:v=>{const e=Math.abs(Math.round(v)-y),t=3+.035*(2025-y);return 100*Math.exp(-.5*(e/t)**2)},fact}}
+
 function streakNow(){if(!store.lastDay)return 0;const g=dayDiff(store.lastDay,today);if(g<=1+(store.freezes??1))return store.streak||0;return 0}
 function bumpStreak(){const g=store.lastDay?dayDiff(store.lastDay,today):99;if(g===0)return;const fz=store.freezes??1;if(g===1)store.streak=(store.streak||0)+1;else if(store.lastDay&&g<=1+fz){store.freezes=fz-(g-1);store.streak=(store.streak||0)+1;const n=g-1,s=store.streak;setTimeout(()=>toast(`${n>1?'Two rest days were':'A rest day was'} taken from your reserves`,`Streak safe: ${s} days.`,'☾'),1800)}else store.streak=1;if(store.streak%7===0)store.freezes=Math.min(2,(store.freezes??1)+1);store.bestStreak=Math.max(store.bestStreak||0,store.streak);store.lastDay=today}
 function learn(m,k){store.learned.push({d:today,m,k});if(store.learned.length>500)store.learned=store.learned.slice(-500);save()}
@@ -1286,7 +1536,7 @@ const guessables=m=>m==='table'?elements:pool(m);
 const keyOf=a=>a.n;
 const labelOf=(m,x)=>m==='table'?`${x.n} (${x.s})`:m==='melody'?`${x.n} · ${x.cm.split(' ').pop()}`:x.n;
 const orderOf=m=>shuffle(pool(m).map((_,i)=>i),rngFrom(hash('order|'+m)));
-function dailyAnswer(m){const o=orderOf(m);return pool(m)[o[mod(dayNum,o.length)]]}
+function dailyAnswer(m){if(m==='lives'&&today>='2026-12-15'){const P=pool(m).filter(p=>!NICHE.has(p.n)).sort((a,b)=>a.n<b.n?-1:1),o=shuffle(P.map((_,i)=>i),rngFrom(hash('order2|lives')));return P[o[mod(dayNum,o.length)]]}const o=orderOf(m);return pool(m)[o[mod(dayNum,o.length)]]}
 function chronoSet(seed,daily){const r=rngFrom(seed);let cards;
   if(daily){const o=orderOf('chrono');cards=[];let i=mod(dayNum*5,o.length);while(cards.length<5){const c=chron[o[i%o.length]];if(cards.every(x=>Math.abs(x.y-c.y)>=3))cards.push(c);i++}}
   else{cards=[];const o=shuffle(chron.slice(),r);for(const c of o){if(cards.length>=5)break;if(cards.every(x=>Math.abs(x.y-c.y)>=3))cards.push(c)}}
@@ -1316,7 +1566,7 @@ function stormQ(r){if(r()<.4){const q=TRIV[Math.floor(r()*TRIV.length)];return{p
 
 /* ---------- game state ---------- */
 const G={run:null,pz:null,sel:0,vis:'globe'};
-function hideScreens(){['menu','final','atlas','storm','board','settings','intro'].forEach(s=>$(s).classList.add('hidden'))}
+function hideScreens(){['menu','final','atlas','storm','board','settings','intro','duelScr'].forEach(s=>$(s).classList.add('hidden'))}
 function startDaily(){const dow=new Date(today+'T12:00:00').getDay(),maps=WEEK[dow],purple=dow===5;
   const stops=maps.map(m=>m==='chrono'?{kind:'chrono'}:{kind:'map',m,a:dailyAnswer(m)});stops.push({kind:'pin'},{kind:'gauge'});const eq=echoQuestion();if(eq)stops.push({kind:'echo',q:eq});stops.push({kind:'final'});
   G.run={type:'daily',stops,idx:0,total:0,results:[],purple,dow,replay:store.daily[today]!==undefined};hideScreens();startStop()}
@@ -1324,7 +1574,7 @@ function startPractice(m){G.run={type:'practice',m,total:(G.run&&G.run.type==='p
   if(m==='chrono'){G.run.stop={kind:'chrono'};return startChrono(chronoSet(Math.floor(Math.random()*1e9),false),false)}
   if(m==='pin')return startPin(pinSet(rngFrom(Math.floor(Math.random()*1e9))),false);if(m==='gauge')return startGauge(gaugeSet(rngFrom(Math.floor(Math.random()*1e9))),false);
   const p=pool(m),uns=p.filter(a=>!store.solved[m][a.n]),src=uns.length?uns:p;startMap(m,src[Math.floor(Math.random()*src.length)],false)}
-function startStop(){const s=G.run.stops[G.run.idx];if(s.kind==='map')startMap(s.m,s.a,G.run.purple);else if(s.kind==='chrono')startChrono(chronoSet(hash('chrono|'+today),true),G.run.purple);else if(s.kind==='pin')startPin(pinSet(rngFrom(hash('pin|'+today))),G.run.purple);else if(s.kind==='gauge')startGauge(gaugeSet(rngFrom(hash('gauge|'+today))),G.run.purple);else if(s.kind==='final')startFinal();else startEcho(s.q)}
+function startStop(){const s=G.run.stops[G.run.idx];if(s.kind==='map')startMap(s.m,s.a,G.run.purple);else if(s.kind==='chrono')startChrono(chronoSet(hash('chrono|'+(G.run.key||today)),!G.run.duel),G.run.purple);else if(s.kind==='pin')startPin(pinSet(rngFrom(hash('pin|'+(G.run.key||today)))),G.run.purple);else if(s.kind==='gauge')startGauge(gaugeSet(rngFrom(hash('gauge|'+(G.run.key||today)))),G.run.purple);else if(s.kind==='final')startFinal();else startEcho(s.q)}
 function setVis(v){G.vis=v;$('globe').classList.toggle('hidden',v!=='globe');$('ptable').classList.toggle('hidden',v!=='table');$('staff').classList.toggle('hidden',v!=='staff');$('chronoCv').classList.toggle('hidden',v!=='chrono');$('gaugeCv').classList.toggle('hidden',v!=='gauge');$('zoomc').classList.toggle('hidden',v!=='globe');$('zhint').classList.toggle('hidden',v!=='globe');resize()}
 function hud(){const tr=$('trail');if(G.run&&G.run.type==='daily'){tr.innerHTML=G.run.stops.map((s,i)=>{const m=s.kind==='map'?s.m:s.kind;return`<i class="${i<G.run.idx||(i===G.run.idx&&G.pz&&G.pz.done)?'done':i===G.run.idx?'now':''}" title="${MAPS[m].label}">${icon(m)}</i>`}).join('')+(G.run.purple?'<b>Purple Friday</b>':'')}
   else tr.innerHTML=G.pz?`<i class="now">${icon(G.pz.mode)}</i><b style="color:var(--dim)">${MAPS[G.pz.mode].label} practice</b>`:'';
@@ -1352,7 +1602,7 @@ function suggestions(txt){const m=G.pz.mode,t=norm(txt);if(!t)return[];const use
 function proxOf(m,g,a){if(g.x===a)return 1;
   if(m==='globe')return Math.max(0,1-g.d/8000);
   if(m==='lives')return Math.max(0,1-Math.min(1,Math.abs(g.dy)/300*.6+g.d/8000*.4));
-  if(m==='table')return Math.max(0,1-g.cells/12);
+  if(m==='table')return Math.max(0,1-Math.abs(a.z-g.x.z)/40);
   const x=g.x;return x.cm===a.cm?.8:x.era===a.era?Math.max(.4,.7-Math.abs(g.dy)/200):Math.max(0,.4-Math.abs(g.dy)/400)}
 function submit(x){const pz=G.pz;if(!pz||pz.done||!x||pz.guesses.some(g=>g.x===x))return;ensureAudio();const a=pz.a,m=pz.mode;const g={x};
   if(m==='globe'||m==='lives'){g.d=dist(x,a);g.b=bearing(x,a)}
@@ -1360,7 +1610,7 @@ function submit(x){const pz=G.pz;if(!pz||pz.done||!x||pz.guesses.some(g=>g.x===x
   if(m==='table'){g.dc=a.col-x.col;g.dr=a.row-x.row;g.cells=Math.round(Math.hypot(g.dc,g.dr)*10)/10;g.ang=Math.atan2(g.dr,g.dc)*R2D+90}
   g.p=proxOf(m,g,a);g.f=1-g.p;const win=x===a;
   if(pz.wager){g.w=true;pz.wager=false;pz.wagerUsed=win}
-  pz.guesses.push(g);roseTo(g.b!==undefined?g.b:g.ang,win);announceGuess(pz,g,win);
+  pz.guesses.push(g);roseTo(m==='table'?undefined:(g.b!==undefined?g.b:g.ang),win);announceGuess(pz,g,win);
   if(m==='globe'||m==='lives'){G.rotT={lat:x.lat,lon:x.lon};G.pulse={x,t:performance.now()}}
   if(win){pz.done=pz.won=true;sfxWin()}else{sfxGuess(g.p);if(pz.guesses.length>=pz.maxg){pz.done=true;sfxLose()}}
   if(pz.done)finishMap();if(m==='table')paintTable();renderSide(true);
@@ -1391,19 +1641,20 @@ function showSugg(){const gin=$('gin'),s=suggestions(gin.value),box=$('sugg');if
   box.innerHTML=s.map((x,i)=>`<button data-i="${i}" class="${i===G.sel?'act':''}">${esc(labelOf(G.pz.mode,x))}</button>`).join('');box.classList.remove('hidden');
   box.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{e.preventDefault();submit(s[+b.dataset.i])})}
 function onKey(e){const s=suggestions(e.target.value);if(e.key==='ArrowDown'){e.preventDefault();G.sel=Math.min(s.length-1,G.sel+1);showSugg()}else if(e.key==='ArrowUp'){e.preventDefault();G.sel=Math.max(0,G.sel-1);showSugg()}else if(e.key==='Enter'){e.preventDefault();submit(G.sel>0&&s[G.sel]?s[G.sel]:findGuess(e.target.value)||s[0])}else if(e.key==='Escape')$('sugg').classList.add('hidden')}
-function logHead(){const m=G.pz.mode;const c={globe:['Guess','Distance','Direction','Population','Continent'],lives:['Guess','Born','Birthplace','Field','Lifetimes'],table:['Guess','Distance','Direction','Family','Group / period'],melody:['Guess','Composer','Era','Written','Form']}[m];return`<div class="lrow head">${c.map(x=>`<div>${x}</div>`).join('')}</div>`}
+function logHead(){const m=G.pz.mode;const c={globe:['Guess','Distance','Direction','Population','Continent'],lives:['Guess','Born','Birthplace','Field','Lifetimes'],table:['Guess','Atomic no.','Row','Column','Family'],melody:['Guess','Composer','Era','Written','Form']}[m];return`<div class="lrow head">${c.map(x=>`<div>${x}</div>`).join('')}</div>`}
 function logRow(g){const pz=G.pz,a=pz.a,x=g.x,m=pz.mode,win=x===a,nameCol=`<div style="color:${win?'var(--gold)':heat(g.f)}">${esc(m==='table'?`${x.s} · ${x.n}`:x.n)}${g.w?' <span class="wtag">sure</span>':''}</div>`;
   if(m==='globe'){const po=a.pop>x.pop*1.15?'↑ more':a.pop<x.pop/1.15?'↓ fewer':'≈ similar',ct=a.ct===x.ct;
     return`<div class="lrow">${nameCol}<div class="${win?'ok':''}">${win?'Found':fmtD(g.d)}</div><div class="${win?'ok':''}" style="${win?'':`color:${heat(g.f)}`}">${win?'✓':arrowSvg(g.b)+compass(g.b)+` <small>${Math.round(g.p*100)}%</small>`}</div><div class="${win||po.startsWith('≈')?'ok':'no'}">${win?'✓':po}</div><div class="${ct?'ok':'no'}">${ct?'✓ same':esc(x.ct)}</div></div>`}
   if(m==='lives'){const yr=g.dy===0?'same year':g.dy>0?`↑ ${g.dy} yrs later`:`↓ ${-g.dy} yrs earlier`,yc=win||Math.abs(g.dy)<=25?'ok':Math.abs(g.dy)<=100?'near':'no',ov=x.b<=a.d&&a.b<=x.d;
     return`<div class="lrow">${nameCol}<div class="${yc}">${win?'✓':yr}</div><div class="${win?'ok':''}" style="${win?'':`color:${heat(g.f)}`}">${win?'✓':arrowSvg(g.b)+fmtD(g.d)}</div><div class="${x.f===a.f?'ok':'no'}">${x.f===a.f?'✓ ':''}${esc(x.f)}</div><div class="${ov?'ok':'no'}">${ov?'✓ contemporaries':'✗ never met'}</div></div>`}
-  if(m==='table'){const fam=x.cat===a.cat,sg=!win&&x.col===a.col&&x.row<8&&a.row<8,sp=!win&&x.row===a.row;
-    return`<div class="lrow">${nameCol}<div class="${win?'ok':''}">${win?'Found':g.cells+' cells'}</div><div class="${win?'ok':''}" style="${win?'':`color:${heat(g.f)}`}">${win?'✓':arrowSvg(g.ang)}</div><div class="${fam?'ok':'no'}">${fam?'✓ same':esc(CATN[x.cat])}</div><div class="${win||sg||sp?'ok':'no'}">${win?'✓':sg?'✓ same group':sp?'✓ same period':'—'}</div></div>`}
+  if(m==='table'){const dz=a.z-x.z,az=Math.abs(dz),per=e=>e.row<8?e.row:e.row===9?6:7,dp=per(a)-per(x),fb=e=>e.row>=8,fam=x.cat===a.cat,dc=(fb(a)||fb(x))?null:a.col-x.col;
+    const zt=win?'✓':`${dz>0?'↑':'↓'} ${az>30?'much ':''}${dz>0?'higher':'lower'}`,zc=win||az<=3?'ok':az<=12?'near':'no',rt=win?'✓':dp===0?'✓ same row':dp>0?'↓ further down':'↑ further up',ct=win?'✓':dc===null?(fb(a)&&fb(x)?'✓ both f-block':fb(a)?'↓ f-block rows':'— not f-block'):dc===0?'✓ same column':dc>0?'→ to the right':'← to the left';
+    return`<div class="lrow">${nameCol}<div class="${zc}">${zt}</div><div class="${win||dp===0?'ok':'no'}">${rt}</div><div class="${win||ct.startsWith('✓')?'ok':'no'}">${ct}</div><div class="${fam?'ok':'no'}">${fam?'✓ same':esc(CATN[x.cat])}</div></div>`}
   const sc=x.cm===a.cm,se=x.era===a.era,eo=ERAORD[a.era]-ERAORD[x.era],yr=g.dy===0?'same year':g.dy>0?`↑ ${g.dy} yrs later`:`↓ ${-g.dy} yrs earlier`;
   return`<div class="lrow">${nameCol}<div class="${sc?'ok':'no'}">${sc?'✓ same':esc(x.cm.split(' ').pop())}</div><div class="${se?'ok':'no'}">${se?'✓ ':''}${esc(x.era)}${se?'':eo>0?' ↑':' ↓'}</div><div class="${win||Math.abs(g.dy)<=15?'ok':Math.abs(g.dy)<=60?'near':'no'}">${win?'✓':yr}</div><div class="${x.genre===a.genre?'ok':'no'}">${x.genre===a.genre?'✓ ':''}${esc(x.genre)}</div></div>`}
 function revealFacts(){const pz=G.pz,a=pz.a,m=pz.mode;
   if(m==='globe')return`<p>${esc(a.fact)}</p><dl class="facts"><dt>Capital</dt><dd>${esc(a.cap)}</dd><dt>Language</dt><dd>${esc(a.lang)}</dd><dt>Population</dt><dd>about ${a.pop<1?Math.round(a.pop*1000).toLocaleString()+' thousand':a.pop+' million'}</dd><dt>Top exports</dt><dd>${esc(a.exp)}</dd></dl>`;
-  if(m==='lives')return`<p>${esc(a.fact)}</p><dl class="facts"><dt>Lived</dt><dd>${fmtYear(a.b)} to ${fmtYear(a.d)}</dd><dt>Born in</dt><dd>${esc(a.place)}</dd><dt>Field</dt><dd>${esc(a.f)}</dd></dl>`;
+  if(m==='lives')return`${WHY[a.n]?`<p class="why"><b>Why they matter</b>${esc(WHY[a.n])}</p>`:''}<p>${esc(a.fact)}</p><dl class="facts"><dt>Lived</dt><dd>${fmtYear(a.b)} to ${fmtYear(a.d)}</dd><dt>Born in</dt><dd>${esc(a.place)}</dd><dt>Field</dt><dd>${esc(a.f)}</dd></dl>`;
   if(m==='table')return`<p>${esc(EM[a.s][1])}</p><dl class="facts"><dt>Atomic number</dt><dd>${a.z}</dd><dt>Family</dt><dd>${esc(CATN[a.cat])}</dd><dt>At room temperature</dt><dd>${a.st}</dd><dt>Position</dt><dd>${a.row>=9?(a.row===9?'Lanthanide row':'Actinide row'):`Period ${a.row}, group ${a.col}`}</dd></dl>`;
   return`<p>${esc(a.fact)}</p><dl class="facts"><dt>Composer</dt><dd>${esc(a.cm)}</dd><dt>Written</dt><dd>${a.ca?'c. ':''}${a.y}</dd><dt>Era</dt><dd>${esc(a.era)}</dd><dt>Form</dt><dd>${esc(a.genre)}</dd></dl>`}
 function nextBtnHtml(){if(G.run.type==='daily'){const last=G.run.idx>=G.run.stops.length-1;return`<button class="btn gold" id="nextBtn">${last?'Finish the expedition':'Next stop'}</button>`}return`<button class="btn gold" id="nextBtn">Another ${MAPS[G.pz.mode].label.toLowerCase()} round</button>`}
@@ -1436,7 +1687,7 @@ function renderEcho(){const pz=G.pz,q=pz.q;let h=`<div class="panel"><div class=
     store.echoed[q.src.m+'|'+q.src.k]=today;G.run.total+=pz.pts;G.run.results.push({m:'echo',pts:pz.pts,won:pz.right});if(pz.right){store.cnt.echo=(store.cnt.echo||0)+1;if(store.cnt.echo>=3)award('echo3');celebrate(false)}addXP(pz.pts);save();hud();renderEcho()});if(pz.done)wireNext()}
 
 /* ---------- final / menu / atlas ---------- */
-function finalScreen(){const run=G.run,max=run.stops.reduce((s,x)=>s+(x.kind==='echo'?30:x.kind==='final'?50:100),0),pct=run.total/max,rank=rankOf(pct);
+function finalScreen(){if(G.run&&G.run.duel)return duelFinal(G.run);const run=G.run,max=run.stops.reduce((s,x)=>s+(x.kind==='echo'?30:x.kind==='final'?50:100),0),pct=run.total/max,rank=rankOf(pct);
   if(!run.replay&&store.daily[today]===undefined){store.daily[today]=run.total;bumpStreak();store.best=Math.max(store.best||0,run.total);store.dayInfo[today]={s:run.total,max,g:run.results.filter(r=>r.m!=='final').map(r=>r.m==='echo'?(r.won?'✓':'✗'):grade(r.pts)).join('').slice(0,8)+(run.results.some(r=>r.m==='final')?(run.results.find(r=>r.m==='final').won?'★':'·'):''),rk:rank};save();if(run.purple)award('purple');if(store.streak>=3)award('streak3');if(store.streak>=7)award('streak7');if(rank==='Astronomer Royal')award('royal');pushPlayer()}
   if(pct>=.75)setTimeout(()=>celebrate(true),300);
   $('fKick').textContent=`${run.replay?'Practice replay of today':`Expedition #${dayNum}`} · ${DAYN[run.dow]}${run.purple?' · Purple Friday':''}`;
@@ -1590,7 +1841,7 @@ function stopAudio(){stopRec();activeNodes.forEach(o=>{try{o.stop()}catch(e){}})
 function playMelody(){ensureAudio();stopRec();if(!playMelodyNow())playMelodyS()}
 
 /* ---------- wiring ---------- */
-$('modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;ensureAudio();const m=b.dataset.m;if(m==='storm')return startStorm();G.run=null;startPractice(m)};
+$('modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;ensureAudio();const m=b.dataset.m;if(m==='duel')return startDuel();if(m==='storm')return startStorm();G.run=null;startPractice(m)};
 $('resumeBtn').onclick=hideScreens;$('menuBtn').onclick=()=>{S.on=false;menu()};
 $('atlasBtn').onclick=atlasScreen;$('aBack').onclick=()=>{hideScreens();menu()};
 $('aWeak').onclick=()=>{G.run=null;startPractice(weakest())};$('fPractice').onclick=()=>{G.run=null;startPractice(weakest())};
@@ -1767,9 +2018,9 @@ function drawPins(T,cx,cy,R){const pz=G.pz;const pr=HAS_D3?d3.geoOrthographic().
 
 
 /* ---------- Finale: bet on one last question ---------- */
-function startFinal(){const r=rngFrom(hash('final|'+today)),q=TRIV[Math.floor(r()*TRIV.length)];G.pz={mode:'final',q,opts:shuffle([q[1],q[2],q[3],q[4]],r),bet:Math.min(25,Math.max(0,G.run.total)),stage:'bet',done:false};setVis('globe');renderFinal();hud()}
+function startFinal(){const r=rngFrom(hash('final|'+(G.run.key||today))),q=TRIV[Math.floor(r()*TRIV.length)];G.pz={mode:'final',q,opts:shuffle([q[1],q[2],q[3],q[4]],r),bet:Math.min(25,Math.max(0,G.run.total)),stage:'bet',done:false};setVis('globe');renderFinal();hud()}
 function renderFinal(){const pz=G.pz,maxBet=Math.max(0,Math.min(50,G.run.total));let h=`<div class="panel" style="border-color:rgba(214,150,159,.45)"><div class="kicker" style="color:#d6969f">${icon('final','#d6969f')}Finale · stop ${G.run.idx+1} of ${G.run.stops.length}</div>`;
-  if(pz.stage==='bet')h+=`<h2>One last question. How much will you bet?</h2><p class="small" style="margin-top:0">You have ${G.run.total} points. Bet up to ${maxBet}: win it if you're right, lose it if you're wrong. The question comes from music, saints, Latin, Brazil, geography, science, art, Rome or chess.</p><div class="bigval" id="betVal">${pz.bet}<small>points</small></div><input type="range" class="gauge" id="betR" min="0" max="${maxBet}" value="${Math.min(pz.bet,maxBet)}" aria-label="Your bet"><div class="btns"><button class="btn go" id="betGo">Lock in bet</button></div>`;
+  if(pz.stage==='bet')h+=`<h2>One last question. How much will you bet?</h2><p class="small" style="margin-top:0">You have ${G.run.total} points. Bet up to ${maxBet}: win it if you're right, lose it if you're wrong. The question could come from history, science, art, music, geography, language or chess.</p><div class="bigval" id="betVal">${pz.bet}<small>points</small></div><input type="range" class="gauge" id="betR" min="0" max="${maxBet}" value="${Math.min(pz.bet,maxBet)}" aria-label="Your bet"><div class="btns"><button class="btn go" id="betGo">Lock in bet</button></div>`;
   else{h+=`<h2>${esc(pz.q[0])}</h2><p class="small" style="margin-top:0">Your bet: ${pz.bet} points</p><div class="mc">${pz.opts.map((o,i)=>`<button data-i="${i}" class="${pz.done?(o===pz.q[1]?'ok':pz.pick===i?'bad':''):''}" ${pz.done?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
     if(pz.done)h+=`<div class="reveal"><div class="score" style="margin-top:12px"><span class="grade">${pz.right?'✓':'✗'}</span><span class="pts" style="${pz.right?'':'color:#d68a6e'}">${pz.right?'+':'−'}${pz.bet} points</span></div><p>${esc(pz.q[5])}</p><div class="btns">${nextBtnHtml()}</div></div>`}
   h+=`</div>`;$('side').innerHTML=h;
@@ -1778,8 +2029,8 @@ function renderFinal(){const pz=G.pz,maxBet=Math.max(0,Math.min(50,G.run.total))
     G.run.total+=pts;G.run.results.push({m:'final',pts,won:pz.right});if(pz.right){sfxWin();if(pz.bet>=40)celebrate(true)}else sfxLose();addXP(Math.max(0,pts));save();hud();renderFinal()});
   if(pz.done)wireNext()}
 /* ---------- Gauge: estimate on a dial ---------- */
-function gaugeSet(r){const pick=a=>a[Math.floor(r()*a.length)];const kinds=shuffle(['pop','dist','year','age','gap','area','atomic'],r).slice(0,5);
-  return kinds.map(k=>{
+function gaugeSet(r){const pick=a=>a[Math.floor(r()*a.length)];const NEWG=today>='2026-12-15',bq=NEWG?shuffle(GQ.slice(),r):[],kinds=NEWG?shuffle(['bank','bank2','yq',r()<.5?'pop':'area',r()<.5?'year':'bank3'],r):shuffle(['pop','dist','year','age','gap','area','atomic'],r).slice(0,5);
+  return kinds.map(k=>{if(k==='bank')return gaugeBank(bq[0]);if(k==='bank2')return gaugeBank(bq[1]);if(k==='bank3')return gaugeBank(bq[2]);if(k==='yq')return gaugeYear(r);
     if(k==='pop'){const c=pick(countries.filter(c=>c.pop>=.3));return{prompt:`How many people live in ${c.n}?`,unit:'million',scale:'log',min:.05,max:2000,truth:c.pop,fmt:v=>v<1?Math.round(v*1000)+' thousand':v<10?v.toFixed(1)+' million':Math.round(v).toLocaleString()+' million',score:v=>100*Math.exp(-Math.abs(Math.log(v/c.pop))/.45),fact:c.fact}}
     if(k==='area'){const c=pick(countries.filter(c=>c.area>=1));return{prompt:`How big is ${c.n}?`,unit:'km²',scale:'log',min:.3,max:20000,truth:c.area,fmt:v=>Math.round(v*1000).toLocaleString()+' km²',score:v=>100*Math.exp(-Math.abs(Math.log(v/c.area))/.5),fact:`${c.n}: about ${Math.round(c.area*1000).toLocaleString()} km².`}}
     if(k==='dist'){let a,b;do{a=pick(people);b=pick(people)}while(a===b||dist(a,b)<150);const d=dist(a,b);return{prompt:`How far apart were ${a.n} and ${b.n} born?`,unit:units,scale:'log',min:20,max:20000,truth:d,fmt:v=>fmtD(v),score:v=>100*Math.exp(-Math.abs(Math.log(v/d))/.4),fact:`${a.place.split(',')[0]} to ${b.place.split(',')[0]}: ${fmtD(d)} as the crow flies.`}}
@@ -2120,7 +2371,8 @@ function renderStand(){const el=$('fStand');if(!el)return;const info=store.dayIn
 /* ---------- menu: standing, rival, countdown ---------- */
 function menuExtras(){const box=$('todayBox');if(!box)return;let el=$('standing');if(!el||el.parentNode!==box){el=document.createElement('div');el.id='standing';el.className='standing';box.appendChild(el)}
   const L=[],st=streakNow(),info=store.dayInfo[today];
-  if(DUEL&&DUEL.kind==='vs'&&DUEL.day===dayNum&&!info)L.push(`<div class="chal">${esc(DUEL.name)} scored <b>${DUEL.score}</b> on today's expedition. Can you beat it?</div>`);
+  if(DUEL&&DUEL.kind==='vs'&&DUEL.day===dayNum&&!info)L.push(`<div class="chal">${esc(DUEL.name)} scored <b>${DUEL.score}</b> on today's expedition. Can you beat it? <button class="btn sure" id="vsGo">Play today's expedition</button></div>`);
+  if(DUEL&&DUEL.kind==='x'&&!DUEL.done)L.push(`<div class="chal">${esc(DUEL.name)} challenges you to a <b>1v1 duel</b>: six stops, the same ones they played. Score to beat: <b>${DUEL.scores.reduce((a,b)=>a+b,0)}</b>. <button class="btn go" id="xGo">Accept the duel</button></div>`);
   if(DUEL&&DUEL.kind==='storm'&&!DUEL.done)L.push(`<div class="chal">${esc(DUEL.name)} challenges you to a Storm duel: beat <b>${DUEL.score}</b> on the same questions. <button class="btn sure" id="duelGo">Accept</button></div>`);
   const bits=[];
   if(info&&NET.ready&&store.claimed){const sc=todayScores(),i=sc.findIndex(r=>r.id===NET.uid);if(i>=0)bits.push(`Today: <b>#${i+1}</b> of ${sc.length}`)}
@@ -2130,13 +2382,15 @@ function menuExtras(){const box=$('todayBox');if(!box)return;let el=$('standing'
     if(i>0)bits.push(`Week: <b>${Math.round(rows[i-1].v-rows[i].v)}</b> behind ${esc(nameOf(rows[i-1].p))}`);else if(i===0&&rows.length>1)bits.push(`Leading the week by <b>${Math.round(rows[0].v-rows[1].v)}</b>`);
     const c=champion();if(c){const p=NET.players.find(x=>x.id===c);if(p)bits.push(`Last week's champion: ${esc(nameOf(p))}${CROWN}`)}}
   if(bits.length)L.push(`<div class="sbits">${bits.map(b=>`<span>${b}</span>`).join('')}</div>`);
-  el.innerHTML=L.join('');const g=$('duelGo');if(g)g.onclick=()=>{ensureAudio();startStorm()}}
+  el.innerHTML=L.join('');const vg=$('vsGo');if(vg)vg.onclick=()=>{ensureAudio();startDaily()};const xg=$('xGo');if(xg)xg.onclick=()=>{DUEL.done=1;startDuel(DUEL.seed,{name:DUEL.name,scores:DUEL.scores})};
+  if(!$('modes').querySelector('[data-m=duel]'))$('modes').insertAdjacentHTML('afterbegin',`<button class="mode duelmode" data-m="duel">${icon('final','#d4ae6a')}<b>1v1 Duel</b><span>Six quick stops. Play them, then send the same six to a friend and compare, stop by stop.</span></button>`);const g=$('duelGo');if(g)g.onclick=()=>{ensureAudio();startStorm()}}
 setInterval(()=>{if(!$('menu').classList.contains('hidden'))menuExtras()},30000);
 
 /* ---------- challenge links ---------- */
 let DUEL=null;
 (function(){const m=location.hash.match(/^#(duel|vs)=([^&]+)/);if(!m)return;const p=m[2].split('.');
   try{if(m[1]==='duel'&&p[0]==='storm'&&p.length>=4)DUEL={kind:'storm',seed:+p[1]>>>0,score:+p[2]|0,name:decodeURIComponent(p.slice(3).join('.')).slice(0,24)};
+    else if(m[1]==='duel'&&p[0]==='x'&&p.length>=4)DUEL={kind:'x',seed:+p[1]>>>0,scores:p[2].split('_').map(Number),name:decodeURIComponent(p.slice(3).join('.')).slice(0,24)};
     else if(m[1]==='vs'&&p.length>=3)DUEL={kind:'vs',day:+p[0]|0,score:+p[1]|0,name:decodeURIComponent(p.slice(2).join('.')).slice(0,24)}}catch(e){}
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}})();
 function stormSeed(){if(DUEL&&DUEL.kind==='storm'&&!DUEL.done){DUEL.done=1;S.duel=DUEL;S.seed=DUEL.seed;$('sInfo').textContent=`Duel: beat ${DUEL.name}'s ${DUEL.score}. Same questions, same 90 seconds.`;return S.seed}S.duel=null;return S.seed=Math.floor(Math.random()*1e9)}
@@ -2258,6 +2512,29 @@ function myToday(){return store.td&&store.td.d===today?store.td.m:{}}
 function noteToday(k,v,add){if(!store.td||store.td.d!==today)store.td={d:today,m:{}};const m=store.td.m;m[k]=add?(m[k]||0)+v:Math.max(m[k]||0,v);save()}
 for(const k of MODE_KEYS)metric['d:'+k]=p=>p.mday&&p.mday[k]||0;
 document.querySelectorAll('#bSpan button').forEach(b=>b.onclick=()=>{NET.tab=b.dataset.s+':'+modeSel;renderBoard()});
+
+/* ======================= v10: 1v1 duels, close buttons ======================= */
+function duelStops(seed){const r=rngFrom(seed),maps=shuffle(['globe','lives','table','melody','chrono'],r).slice(0,3);
+  return maps.map(m=>{if(m==='chrono')return{kind:'chrono'};const P=m==='lives'?pool(m).filter(p=>!NICHE.has(p.n)):pool(m);return{kind:'map',m,a:P[Math.floor(r()*P.length)]}}).concat([{kind:'pin'},{kind:'gauge'},{kind:'final'}])}
+function startDuel(seed,opp){ensureAudio();seed=seed??Math.floor(Math.random()*1e9);
+  G.run={type:'daily',duel:true,key:'duel'+seed,seed,opp:opp||null,stops:duelStops(seed),idx:0,total:0,results:[],purple:false,dow:new Date(today+'T12:00:00').getDay(),replay:true};hideScreens();startStop()}
+function duelFinal(run){const mine=run.results.map(r=>Math.round(r.pts)),opp=run.opp,lab=r=>MAPS[r.m]?MAPS[r.m].label:r.m;store.duels=(store.duels||0)+1;save();
+  let h=`<div class="kicker" style="color:var(--gold)">1v1 Duel · ${mine.length} stops</div>`;
+  if(opp){const os=opp.scores,ot=os.reduce((a,b)=>a+(+b||0),0),d=run.total-ot;let w=0,l=0;mine.forEach((v,i)=>{const o=+os[i]||0;if(v>o)w++;else if(v<o)l++});
+    h+=`<h2>${d>0?'You win the duel':d<0?`${esc(opp.name)} wins this one`:'A dead heat'}</h2><div class="duelbig"><div class="${d>=0?'win':''}"><b>${run.total}</b><span>You</span></div><i>vs</i><div class="${d<=0?'win':''}"><b>${ot}</b><span>${esc(opp.name)}</span></div></div>
+      <p class="small" style="text-align:center">${d!==0?`By ${Math.abs(d)} point${Math.abs(d)===1?'':'s'}. `:''}You took ${w} of ${mine.length} stops${l?`; ${esc(opp.name)} took ${l}`:''}.</p>
+      <div class="dtable"><div class="dh"><span>Stop</span><span>You</span><span>${esc(opp.name)}</span></div>${run.results.map((r,i)=>{const v=mine[i],o=+os[i]||0;return`<div><span>${lab(r)}</span><b class="${v>o?'up':''}">${v}</b><b class="${o>v?'up':''}">${o}</b></div>`}).join('')}</div>`;
+    setTimeout(()=>{if(d>0){celebrate(true);SND.win()}else SND.lose()},400)}
+  else{h+=`<h2>Your score: ${run.total}</h2><p class="small">Now send it. Your friend gets exactly the same ${mine.length} stops and, at the end, sees how you both did, stop by stop.</p><div class="dtable"><div class="dh"><span>Stop</span><span>You</span><span></span></div>${run.results.map((r,i)=>`<div><span>${lab(r)}</span><b>${mine[i]}</b><b></b></div>`).join('')}</div>`}
+  h+=`<div class="btns"><button class="btn go" id="dSend">${opp?'Send this duel to someone else':'Send this duel to a friend'}</button><button class="btn" id="dNew">New duel</button><button class="btn" id="dMenu">Menu</button></div>`;
+  G.pz=null;hud();hideScreens();$('duelBody').innerHTML=h;$('duelScr').classList.remove('hidden');addCloseBtn($('duelScr'));
+  $('dSend').onclick=()=>shareLink(`${pageURL()}#duel=x.${run.seed}.${mine.join('_')}.${encodeURIComponent(store.handle||'A friend')}`,`1v1 on Compass: I scored ${run.total}. Same six stops for you. Beat me:`);
+  $('dNew').onclick=()=>startDuel();$('dMenu').onclick=()=>{hideScreens();menu()}}
+const XSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function closeScreen(id){if(id==='storm')S.on=false;hideScreens();if(G.pz&&!['final','duelScr'].includes(id))return;menu()}
+function addCloseBtn(sc){const p=sc.querySelector('.panel');if(!p||p.querySelector(':scope>.xbtn'))return;const b=document.createElement('button');b.className='xbtn';b.setAttribute('aria-label','Close');b.innerHTML=XSVG;b.onclick=()=>closeScreen(sc.id);p.prepend(b)}
+document.querySelectorAll('.screen').forEach(sc=>{if(!['menu','intro','duelScr'].includes(sc.id))addCloseBtn(sc)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){const open=[...document.querySelectorAll('.screen')].find(s=>!s.classList.contains('hidden')&&s.id!=='menu'&&s.id!=='intro');if(open){e.stopImmediatePropagation();closeScreen(open.id)}}},true);
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__cxDebug&&(window.__cx={G,store,startPractice,startDaily,startStorm,submit,findGuess,lockChrono,forceStormEnd:()=>{S.t=0}});

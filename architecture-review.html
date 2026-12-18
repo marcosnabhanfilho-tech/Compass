@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Architecture review for Compass</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "loose" });
+</script>
+<style>
+  .deep{background:linear-gradient(135deg,#0f172a,#1e293b);color:#e2e8f0}
+  .shallow{border:1px dashed #94a3b8}
+  .mermaid{display:flex;justify-content:center}
+</style>
+</head>
+<body class="bg-stone-50 text-slate-900 font-sans">
+<main class="max-w-5xl mx-auto px-6 py-12 space-y-12">
+
+<header class="space-y-3">
+  <p class="text-xs uppercase tracking-widest text-slate-500">Architecture review · Compass (single-file game, ~2,200 lines of script) · 18 Dec 2026</p>
+  <h1 class="text-3xl font-semibold">Where Compass is shallow, and how to deepen it</h1>
+  <div class="flex flex-wrap gap-4 text-xs text-slate-600">
+    <span class="flex items-center gap-1"><span class="inline-block w-4 h-3 border border-slate-500"></span> module</span>
+    <span class="flex items-center gap-1"><span class="inline-block w-6 border-t-2 border-dashed border-slate-500"></span> seam</span>
+    <span class="flex items-center gap-1"><span class="inline-block w-6 border-t-2 border-red-600"></span> leakage</span>
+    <span class="flex items-center gap-1"><span class="inline-block w-4 h-3 deep rounded-sm"></span> deep module</span>
+  </div>
+  <div class="grid grid-cols-3 gap-3 text-center text-sm">
+    <div class="rounded-lg bg-white border p-3"><div class="text-2xl font-semibold">46</div>per-mode <code>if(m===…)</code> branches</div>
+    <div class="rounded-lg bg-white border p-3"><div class="text-2xl font-semibold">10</div>stacked string-replace patch scripts</div>
+    <div class="rounded-lg bg-white border p-3"><div class="text-2xl font-semibold">4</div>country-name lookup tables</div>
+  </div>
+</header>
+
+<section id="candidates" class="space-y-10">
+
+<!-- 1 -->
+<article class="rounded-2xl bg-white border p-6 space-y-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="text-xl font-semibold mr-2">1 · One Daily Schedule module behind one seam</h2>
+    <span class="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-800">Strong</span>
+    <span class="text-xs px-2 py-1 rounded-full bg-slate-100">in-process</span>
+    <span class="text-xs px-2 py-1 rounded-full bg-sky-100 text-sky-800">Done in v15</span>
+  </div>
+  <p class="font-mono text-sm text-slate-600">dailyAnswer · chronoSet / chronoTheme · pinSet / pinSetNew · newContent · NEWDAY · today&gt;='2026-12-15' gates · order2/order3 hashes</p>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="rounded-lg border p-3"><p class="text-xs uppercase text-slate-500 mb-2">Before</p>
+<pre class="mermaid">
+flowchart TB
+  D[startStop] --> A[dailyAnswer]
+  D --> C[chronoSet]
+  D --> P[pinSet]
+  A -.date gate 12-15.-> X1((gate))
+  A -.date gate NEWDAY.-> X2((gate))
+  C -.newContent.-> X2
+  P -.newContent.-> X2
+  P -.seeded random, repeats.-> R[(PINQ)]
+  classDef leak stroke:#dc2626,stroke-width:2px;
+  class X1,X2,R leak
+</pre></div>
+    <div class="rounded-lg border p-3"><p class="text-xs uppercase text-slate-500 mb-2">After</p>
+<pre class="mermaid">
+flowchart TB
+  D[startStop] --> S["SCHED.forDay(n)"]
+  S --> L[lives]
+  S --> T[element]
+  S --> H[theme]
+  S --> P[5 pins]
+  classDef deep fill:#0f172a,color:#e2e8f0,stroke:#0f172a,stroke-width:3px;
+  class S deep
+</pre></div>
+  </div>
+  <p><b>Problem.</b> "What's in day N's daily?" was answered in five places, each with its own date gate. That's how this week's new content got hidden from the daily, and how a famous person could repeat 3 days apart.</p>
+  <p><b>Solution.</b> One pure <code>forDay(n)</code> returns the whole day: person, element, theme and pins. Every caller reads from it.</p>
+  <ul class="list-disc pl-6 text-sm"><li>One test checks a whole year</li><li>A new content drop changes one place</li><li>Repeats are ruled out by design</li><li>Duels and replays stay deterministic</li></ul>
+  <p class="text-sm text-slate-600">Done in v15: Countries, Lives, Elements, Melody, Chronology and Pinpoint all come from <code>forDay(n)</code>. The old 12-15 gates are deleted. A 365-day test and a 60-day old-vs-new comparison guard it. Still left: Gauge questions stay seeded random.</p>
+</article>
+
+<!-- 2 -->
+<article class="rounded-2xl bg-white border p-6 space-y-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="text-xl font-semibold mr-2">2 · A Mode registry instead of 46 if-chains</h2>
+    <span class="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-800">Strong</span>
+    <span class="text-xs px-2 py-1 rounded-full bg-slate-100">in-process</span>
+  </div>
+  <p class="font-mono text-sm text-slate-600">pool · cluesFor · revealFacts · statLine · learnOf · logHead / logRow · makeQ · proxOf · MAPS</p>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="rounded-lg border p-3"><p class="text-xs uppercase text-slate-500 mb-2">Before: adding to Lives means editing every column</p>
+      <div class="grid grid-cols-5 gap-1 text-[10px] text-center">
+        <div class="font-semibold">clues</div><div class="font-semibold">reveal</div><div class="font-semibold">stat</div><div class="font-semibold">learn</div><div class="font-semibold">log</div>
+        <div class="shallow p-1">globe</div><div class="shallow p-1">globe</div><div class="shallow p-1">globe</div><div class="shallow p-1">globe</div><div class="shallow p-1">globe</div>
+        <div class="p-1 border-2 border-red-500">lives</div><div class="p-1 border-2 border-red-500">lives</div><div class="p-1 border-2 border-red-500">lives</div><div class="p-1 border-2 border-red-500">lives</div><div class="p-1 border-2 border-red-500">lives</div>
+        <div class="shallow p-1">table</div><div class="shallow p-1">table</div><div class="shallow p-1">table</div><div class="shallow p-1">table</div><div class="shallow p-1">table</div>
+        <div class="shallow p-1">melody</div><div class="shallow p-1">melody</div><div class="shallow p-1">melody</div><div class="shallow p-1">melody</div><div class="shallow p-1">melody</div>
+      </div></div>
+    <div class="rounded-lg border p-3"><p class="text-xs uppercase text-slate-500 mb-2">After: one row per mode</p>
+      <div class="space-y-1 text-[11px]">
+        <div class="shallow rounded p-2">MODES.globe { clues, reveal, stat, learn, log }</div>
+        <div class="deep rounded p-2 border-4 border-slate-900">MODES.lives { clues, reveal, stat, learn, log }</div>
+        <div class="shallow rounded p-2">MODES.table { … }</div>
+        <div class="shallow rounded p-2">MODES.melody { … }</div>
+      </div></div>
+  </div>
+  <p><b>Problem.</b> Every mode feature is spread across about 9 functions, each with a branch per mode (Repeated Switches, which leads to Shotgun Surgery).</p>
+  <p><b>Solution.</b> One object per mode that holds its own behaviour; the shared code just calls <code>MODES[m].reveal(pz)</code>.</p>
+  <ul class="list-disc pl-6 text-sm"><li>New mode = one new object</li><li>Each mode testable in isolation</li><li>Reveal and recap share facts</li></ul>
+</article>
+
+<!-- 3 -->
+<article class="rounded-2xl bg-white border p-6 space-y-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="text-xl font-semibold mr-2">3 · Replace the patch chain with real source modules</h2>
+    <span class="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-800">Strong</span>
+    <span class="text-xs px-2 py-1 rounded-full bg-slate-100">build tooling</span>
+  </div>
+  <p class="font-mono text-sm text-slate-600">template_gh2 → patch_v6 … patch_v14 → template_gh12 → build_flat.py</p>
+<pre class="mermaid">
+flowchart LR
+  T2[template v2] -->|patch 6| T3 -->|7| T4 -->|8| T5 -->|9| T6 -->|10| T7 -->|11| T8 -->|12| T9 -->|13| T10 -->|14| T11 -->|15| T12 --> B[build] --> I[index.html]
+  classDef leak stroke:#dc2626,stroke-width:2px;
+  class T10,T11 leak
+</pre>
+  <p><b>Problem.</b> Each version is a find-and-replace on exact strings in the previous one. A one-line slip this session left a half-deleted function, and only the syntax check caught it.</p>
+  <p><b>Solution.</b> Fold the chain once into <code>src/*.js</code> files (data, schedule, modes, net, ui) that the build joins into the same single <code>index.html</code>.</p>
+  <ul class="list-disc pl-6 text-sm"><li>Edits become ordinary diffs</li><li>Dead code becomes visible</li><li>Deploy stays one file</li></ul>
+</article>
+
+<!-- 4 -->
+<article class="rounded-2xl bg-white border p-6 space-y-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="text-xl font-semibold mr-2">4 · One Places module for country names</h2>
+    <span class="text-xs px-2 py-1 rounded-full bg-amber-100 text-amber-800">Worth exploring</span>
+    <span class="text-xs px-2 py-1 rounded-full bg-slate-100">in-process</span>
+  </div>
+  <p class="font-mono text-sm text-slate-600">ALIAS (guessing) · GEONAME (map shapes) · CALIAS (JetPunk %) · CTRYFIX (birthplaces)</p>
+<pre class="mermaid">
+flowchart LR
+  subgraph Before
+  a[USA] --> A1[ALIAS]
+  a --> A2[CTRYFIX]
+  b[Czech Republic] --> A2
+  c[Czechia] --> A3[CALIAS]
+  d[England] --> A4[GEONAME]
+  end
+  subgraph After
+  x[any spelling] --> P["Places.canon(name)"]
+  end
+  classDef deep fill:#0f172a,color:#e2e8f0;
+  class P deep
+</pre>
+  <p><b>Problem.</b> Four tables translate country names, and each misses different cases. This session, "USA" and "Czech Republic" broke birthplace highlighting.</p>
+  <p><b>Solution.</b> One <code>canon()</code> function every feature goes through.</p>
+  <ul class="list-disc pl-6 text-sm"><li>One alias list</li><li>New data can't silently miss the map</li></ul>
+</article>
+
+<!-- 5 -->
+<article class="rounded-2xl bg-white border p-6 space-y-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="text-xl font-semibold mr-2">5 · Store per-stop results instead of decoding grade strings</h2>
+    <span class="text-xs px-2 py-1 rounded-full bg-slate-200 text-slate-700">Speculative</span>
+    <span class="text-xs px-2 py-1 rounded-full bg-slate-100">ports &amp; adapters (Supabase)</span>
+  </div>
+  <p class="font-mono text-sm text-slate-600">crowdLine · renderVs · GRANK · daily_scores.grades</p>
+  <p><b>Problem.</b> "You beat 3 of 4 explorers on this stop" works by reading the Nth character of other players' grade strings (e.g. "SSSSC★"), so it depends on the stop order never changing.</p>
+  <p><b>Solution.</b> Save each stop's points in a small structured field. This needs a database column, so it's your call. Not urgent while the stop order is fixed.</p>
+</article>
+
+</section>
+
+<section id="top-recommendation" class="rounded-2xl deep p-6 space-y-2">
+  <p class="text-xs uppercase tracking-widest text-slate-400">Top recommendation</p>
+  <h2 class="text-2xl font-semibold">#1 is done. Do #3 next</h2>
+  <p class="text-slate-300">The Daily Schedule caused the problem you actually hit: new content that existed but never reached your daily. It's now one module with a year-long test behind it. Next, swap the patch chain for real source files, which makes every later change, including #2, a normal edit.</p>
+</section>
+
+</main>
+</body>
+</html>

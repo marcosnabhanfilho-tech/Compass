@@ -464,6 +464,7 @@ p.crowd{background:rgba(212,174,106,.1);border-left:2px solid #d4ae6a;padding:6p
 .learned{margin:14px 0;max-height:320px;overflow:auto;text-align:left}.learned .li{padding:8px 0;border-top:1px solid rgba(255,255,255,.06)}
 .learned .li span{font:600 10px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:3px}.learned .li b{font-weight:600}.learned .li p{margin:2px 0 0;font-size:13px;color:var(--dim)}
 .nextexp{text-align:center;font-size:13px;color:var(--dim);margin:6px 0 10px}.nextexp b{color:#d4ae6a;font-variant-numeric:tabular-nums}
+.hook{font:italic 400 15px/1.45 Fraunces,serif;color:#ece5d8;background:linear-gradient(90deg,rgba(212,174,106,.14),rgba(212,174,106,0));border-left:2px solid #d4ae6a;padding:8px 12px;margin:8px 0 4px;border-radius:4px;white-space:normal}
 </style>
 </head>
 <body>
@@ -1585,7 +1586,7 @@ const normN=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLower
 /* ---- Pinpoint ---- */
 const PINCAT={H:'Turning points of history',I:'Inventions and discoveries',X:'Extremes of Earth',W:'Wonders of the world',O:'Origins of everyday things',S:'Space and science',J:'Great journeys',C:'Culture',E:'Trade and geopolitics'};
 const PINQ=PIN_TXT.trim().split('\n').map(l=>{const[id,t,place,ll,why]=l.split('|'),[lat,lon]=ll.split(',').map(Number);return{id,cat:id[0],t,place,lat,lon,why}});
-function pinSetNew(r){const cats=shuffle(Object.keys(PINCAT),r).slice(0,5);return cats.map(c=>{const L=PINQ.filter(q=>q.cat===c),q=L[Math.floor(r()*L.length)];return{prompt:q.t,hint:`Where was it? · ${PINCAT[c]}`,lat:q.lat,lon:q.lon,fact:`${q.place}. ${q.why}.`}})}
+function pinSetNew(r){const cats=shuffle(Object.keys(PINCAT),r).slice(0,5);return cats.map(c=>{const L=PINQ.filter(q=>q.cat===c),q=L[Math.floor(r()*L.length)];return{hook:PHOOK[q.id],prompt:q.t,hint:`Where was it? · ${PINCAT[c]}`,lat:q.lat,lon:q.lon,fact:`${q.place}. ${q.why}.`}})}
 /* ---- Chronology ---- */
 const CHT=CHRONO_TXT.trim().split('\n').map(l=>{const k=l.indexOf(':'),theme=l.slice(0,k);const cards=l.slice(k+1).split(';').map(x=>{const[a,why]=x.split('|'),m=a.trim().match(/^(\d+)( BC)? (.+)$/);let t=m[3].trim(),anchor=t.endsWith('★');if(anchor)t=t.slice(0,-1).trim();return{y:(m[2]?-1:1)*+m[1],t,n:t,fact:why,anchor}});return{theme,cards}});
 if(today>=NEWDAY)CHT.forEach(s=>s.cards.forEach(c=>{if(!chron.find(x=>x.n===c.n))chron.push({y:c.y,t:c.t,n:c.n,fact:c.fact})}));
@@ -1673,9 +1674,144 @@ const SCHED=(()=>{const START=26;/* Dec 19 2026; earlier days keep the content p
   const pinQ=cs.map(c=>PL[c][mod(used[c]||0,PL[c].length)]);
   const gl=pool('globe')[orderOf('globe')[mod(n,pool('globe').length)]],ml=pool('melody')[orderOf('melody')[mod(n,pool('melody').length)]];
   return memo[n]={globe:gl.n,globeObj:gl,melody:ml.n,melodyObj:ml,lives:lives.n,livesObj:lives,table:EL[oT[mod(n,oT.length)]].s,tableObj:EL[oT[mod(n,oT.length)]],theme:CHT[oC[mod(n,oC.length)]].theme,themeIdx:oC[mod(n,oC.length)],
-   pins:pinQ.map(q=>({id:q.id,cat:q.cat})),pinItems:pinQ.map(q=>({prompt:q.t,hint:`Where was it? · ${PINCAT[q.cat]}`,lat:q.lat,lon:q.lon,fact:`${q.place}. ${q.why}.`}))}}
+   pins:pinQ.map(q=>({id:q.id,cat:q.cat})),pinItems:pinQ.map(q=>({hook:PHOOK[q.id],prompt:q.t,hint:`Where was it? · ${PINCAT[q.cat]}`,lat:q.lat,lon:q.lon,fact:`${q.place}. ${q.why}.`}))}}
  return{forDay,today:dayNum,START,active:n=>n>=START}})();
 const schedDaily=()=>G.run&&G.run.type==='daily'&&!G.run.duel&&!G.run.live&&SCHED.active(dayNum);
+
+
+/* ======================= v16: hooks — why you should care, shown before you answer (only where it isn't obvious) ======================= */
+const PHOOK={
+H04:"Every constitution you've heard of, the US one included, descends from one afternoon in a meadow where barons cornered a king.",
+H09:"For 1,400 years nobody on Earth could read an Egyptian hieroglyph. One slab of rock dug up by French soldiers changed that.",
+H12:"About a third of English words are French because of what happened on this hill in 1066.",
+H19:"Every marathon ever run, with its 42.195 km, is named after this one battlefield.",
+H20:"The reason the world is split into sovereign countries that don't meddle in each other's religion was signed in this city.",
+H21:"A 61-year-old man walked 385 km to pick up a pinch of salt, and it helped bring down the British Empire in India.",
+H23:"Three men at a seaside palace decided which half of Europe would live under communism for 45 years.",
+H24:"Two kings drew a line down a map of a world they hadn't seen. It's why Brazil speaks Portuguese and the rest of South America speaks Spanish.",
+H25:"300 Spartans held off one of the largest armies of the ancient world in a gap barely wide enough for a cart. Movies still can't get enough of it.",
+I04:"The world's first real invention factory: the man who ran it holds over 1,000 patents.",
+I07:"Railways rebuilt the planet: they invented time zones, suburbs and the commute. It started on one line in a small English town.",
+I08:"The legend says a scientist dropped two balls off this tower and broke 2,000 years of Aristotle in a single afternoon.",
+I10:"Wi-Fi, radio, GPS and your phone all trace back to the day a signal crossed the Atlantic with no wire at all.",
+I11:"Before this lab, type 1 diabetes was a death sentence. Within months children were walking out of hospital.",
+I12:"Every photo ever taken, all the trillions on our phones, descends from one blurry rooftop view that needed hours of exposure.",
+I13:"She was named after a Beatles song, and she rewrote the story of where humans come from.",
+I14:"17,000 years ago, someone crawled into the dark and painted a herd of animals so good that Picasso supposedly said 'we have learned nothing'.",
+X04:"Some weather stations here have never recorded rain. NASA tests its Mars rovers here because it's the closest thing to Mars on Earth.",
+X05:"The loneliest spot on the planet: the nearest humans are often the astronauts flying overhead. It's where old spacecraft are sent to die.",
+X06:"50,000 people live at 5,100 m, with half the oxygen you're breathing now, digging for gold.",
+X08:"Lowest dry land on Earth, and the water is so salty you physically can't sink.",
+X09:"A waterfall so tall the water turns to mist before reaching the bottom: about 19 times the height of Niagara.",
+X10:"Wettest inhabited place on Earth: about 11 metres of rain a year. Locals walk around wearing full-body umbrellas.",
+X11:"Everest is the highest peak, but measured from its base on the ocean floor this mountain is taller.",
+X12:"Earth's biggest confirmed impact scar, about 300 km across, two billion years old and still visible.",
+X13:"A rock the size of a city hit here and wiped out the dinosaurs. Without it, mammals, and you, would likely never have taken over.",
+X14:"The largest living thing by volume, about 2,000 years old: it was a sapling when Rome was an empire.",
+X15:"The only living structure visible from space: 2,300 km of coral, bigger than Italy.",
+W03:"A whole city carved straight into a cliff face. Indiana Jones found the Holy Grail here.",
+W04:"Bigger than the Vatican: the largest religious building on Earth. It's on Cambodia's flag.",
+W09:"On the equinox, the sunset makes a shadow-serpent slither down this pyramid's steps. The Maya engineered that on purpose.",
+W10:"About 1,000 giant stone heads on one of the remotest islands on Earth, and we're still arguing about how they moved them.",
+W13:"Its design was so radical that its architect quit mid-build and never came back to see it finished.",
+W14:"A stone city so grand that colonists refused to believe Africans built it. Today a whole country is named after it.",
+W15:"The largest Buddhist temple in the world, buried under volcanic ash and jungle for centuries.",
+W16:"The last great palace of Muslim Spain. Its tile patterns still inspire mathematicians.",
+O01:"Roughly two billion cups a day trace back to wild trees in these forests. Legend says a goatherd noticed his goats dancing.",
+O02:"Every 'mocha' you order is named after this one port, once the coffee capital of the world.",
+O03:"Chocolate is far older than anyone thought: someone was drinking it here 5,300 years ago.",
+O04:"Ireland's famine, French fries and half the world's diet all start with a tuber from the Andes.",
+O05:"No paper, no books, no money, no bureaucracy. It was perfected here around 105 AD.",
+O06:"The oldest university still teaching, founded by a woman in 859, centuries before Oxford existed.",
+O07:"The word 'university' and the idea of a degree were invented here.",
+O09:"History literally begins here: the first time humans wrote anything down. And the first texts? Mostly beer and grain receipts.",
+O10:"Bread, pasta and pizza started when someone first planted wild wheat on these hills, about 10,000 years ago.",
+O11:"The world's second favourite drink after water came from these misty mountains.",
+O12:"The world's most popular sport had no agreed rules until a group of men met in a London pub.",
+O14:"Silk, paper, gunpowder and the plague all moved along one road, and it started here.",
+O15:"Corn feeds more of the world than rice or wheat. It began as a scraggly grass in this valley.",
+S01:"The first satellite and the first human in space both launched from here. Astronauts still fly from here today.",
+S03:"Every clock on Earth and every GPS coordinate is measured from one brass line in a London park.",
+S04:"The telescope that beamed humanity's message to the stars, and starred in the James Bond film GoldenEye.",
+S05:"In 1957 this was the only telescope in the West that could track the Soviet rocket that launched Sputnik.",
+S06:"In 1908 something exploded in the sky here with roughly a thousand Hiroshimas of force and flattened 80 million trees.",
+S07:"The most famous fruit in science history. The tree is reportedly still alive.",
+S08:"The nuclear age began under a squash court, with no shielding and a man holding a bucket of neutron-absorbing liquid just in case.",
+S09:"If civilisation collapses, this is the backup copy: over a million seed samples, frozen inside an Arctic mountain.",
+J02:"The man behind history's first voyage around the world never finished it: he was killed here by a local chief.",
+J03:"The day Europe reached India by sea, the spice trade and four centuries of empire began.",
+J04:"The sailor who first rounded Africa named it the Cape of Storms. His king renamed it 'Good Hope' for marketing.",
+J05:"A race to the bottom of the world. The loser froze to death on the way back.",
+J06:"He set out for a pilgrimage and kept going for 29 years and about 120,000 km, more than any traveller before steam.",
+J07:"Shackleton's ship sank in 1915. It was found 107 years later, its name still readable, 3 km under the ice.",
+J08:"33 hours, alone, no sleep, no radio: he became the most famous person on Earth overnight.",
+J09:"The man who mapped most of the Pacific died on a beach after a dispute over a stolen boat.",
+C06:"Probably the most copied photograph in music: tourists still stop traffic here every day to recreate it.",
+C07:"The ancient world's Google: its loss is history's most famous 'what if'.",
+C08:"400,000 people, three days of rain and mud, and the defining concert of a generation, on a dairy farm.",
+C09:"One of the world's first novels was written by a woman at court, a thousand years ago.",
+E01:"A strait barely 33 km wide carries about a fifth of the world's oil. If it closes, petrol prices everywhere spike.",
+E03:"A quarter of everything the world trades by sea squeezes through this one channel.",
+E04:"Your phone, shoes and furniture very likely passed through here. It's the busiest container port on Earth.",
+E06:"The only way in or out of the Black Sea, and a city sits on both sides of it, in two continents at once.",
+E07:"Europe's front door: much of what Europe imports by sea arrives here first.",
+E08:"One dam that once produced more electricity than any other on Earth.",
+E09:"Two giant rivers meet and refuse to mix for kilometres, one black and one sandy, side by side."};
+const LHOOK={
+'Carl Friedrich Gauss':"Every bell curve in every statistics class traces back to this person, who corrected their father's arithmetic at age 3.",
+'Leonhard Euler':"Probably the most prolific mathematician ever. They kept publishing after going blind, and you use their symbols e, i and f(x).",
+'Muhammad ibn Musa al-Khwarizmi':"You use this person's name every time you say 'algorithm', and their book gave us the word 'algebra'.",
+'Avicenna':"Their medical textbook was used in European universities for about 600 years.",
+'Averroes':"Medieval Europe rediscovered Aristotle largely through this one commentator.",
+'Ibn Khaldun':"Invented sociology and explained economic cycles 400 years before Adam Smith.",
+'Omar Khayyam':"Wrote poetry still quoted worldwide and calculated the year's length more accurately than our calendar does.",
+'Timur':"Conquered from Turkey to India and built a capital so dazzling it's still a postcard city.",
+'Hypatia':"One of the first women in recorded history to teach mathematics, and one of the most famous scholars of her city.",
+'Herodotus':"Every history book you've ever read exists because this person decided to write down why wars happen.",
+'Murasaki Shikibu':"Wrote one of the world's first novels, about a thousand years ago.",
+'Ashoka':"An emperor who won a bloody war, then renounced violence and spread a religion across Asia. His lion symbol is still on India's money.",
+'Hippocrates':"Every doctor who has taken an oath is swearing in this person's name.",
+'Saladin':"Retook Jerusalem and was so admired that even his enemies wrote him up as the ideal knight.",
+'Augustine of Hippo':"Shaped Western ideas of time, sin and the self, and wrote what's often called the first autobiography.",
+'Carl Linnaeus':"Every species name you've ever seen, like Homo sapiens, uses this person's system.",
+'Johannes Kepler':"Figured out how planets actually move. NASA still uses the laws to fly spacecraft.",
+'Michael Faraday':"No school, no maths, and still discovered how to make electricity from magnets. Every power plant uses it.",
+'Francisco Goya':"Painted war so brutally honest that modern art is often said to start with them.",
+'Antoni Gaudí':"Designed a church that has been under construction for about 140 years and is still not finished.",
+'Gregor Mendel':"Grew about 28,000 pea plants in a monastery garden and discovered genetics. Nobody noticed for 35 years.",
+'Antoine Lavoisier':"Named oxygen and hydrogen, then lost their head to the guillotine.",
+'Blaise Pascal':"Built a mechanical calculator as a teenager, and a unit of pressure on every weather report is named after them.",
+'Rumi':"Born 800 years ago and still one of the best-selling poets in America.",
+'Ibn Battuta':"Travelled about 120,000 km in the 1300s, farther than Marco Polo.",
+'Zheng He':"Commanded treasure ships perhaps four times the size of Columbus's, decades before Columbus sailed.",
+'Akbar':"An emperor who couldn't read, yet built one of history's most tolerant and wealthy empires.",
+'Qin Shi Huang':"Unified a country that still bears his dynasty's name, and was buried with an army of 8,000 clay soldiers.",
+'Katsushika Hokusai':"Made what may be the most reproduced image in Asian art. It's probably on a mug somewhere near you.",
+'Rabindranath Tagore':"Wrote the national anthems of two different countries.",
+'Akira Kurosawa':"Star Wars, The Magnificent Seven and countless westerns borrowed from this person's films.",
+'Sun Yat-sen':"Honoured as founding father by both mainland China and Taiwan, the only figure who is.",
+'Srinivasa Ramanujan':"A self-taught clerk who mailed some formulas to Cambridge and stunned the best mathematicians alive.",
+'Chinua Achebe':"Wrote the most widely read novel in African literature, about 20 million copies.",
+'Haile Selassie':"Stood up to Mussolini at the League of Nations, and a whole religion, Rastafari, treats him as divine.",
+'Kwame Nkrumah':"Led the first sub-Saharan African colony to independence, setting off a wave across the continent.",
+'Toussaint Louverture':"Born enslaved, he defeated the armies of three empires and led the only successful slave revolution in history.",
+'Benito Juárez':"A shepherd boy who didn't speak Spanish until age 12, then became president and defeated a French-backed emperor.",
+'Ada Lovelace':"Wrote what's often called the first computer program, a century before computers existed.",
+'Rosalind Franklin':"Her X-ray photo revealed DNA's shape. Others won the Nobel for it.",
+'Wangari Maathai':"Started a movement that planted over 50 million trees, and won the Nobel Peace Prize.",
+'José de San Martín':"Crossed the Andes with an army, a feat compared to Hannibal's, and freed three countries.",
+'Immanuel Kant':"Famously never travelled more than about 100 km from home, yet transformed philosophy from there.",
+'Adam Smith':"Explained how markets work and gave us the 'invisible hand'. He used to be on the £20 note.",
+'Niccolò Machiavelli':"Their name became an adjective for ruthless scheming, all from one short book.",
+'Otto von Bismarck':"Unified a nation through three wars and invented the modern pension.",
+'Suleiman the Magnificent':"Ruled the most powerful empire of his century, and his armies reached the gates of Vienna.",
+'Mustafa Kemal Atatürk':"Built a new country from an empire's ruins, changing its alphabet, laws and even everyone's surnames.",
+'James Watt':"The unit printed on every light bulb is named after this engineer.",
+'Alfred Nobel':"Made a fortune from explosives, read a premature obituary calling him a merchant of death, and created the world's most famous prizes.",
+'Hans Christian Andersen':"The Little Mermaid, The Snow Queen (Frozen) and The Ugly Duckling all came from this author.",
+'Dmitri Mendeleev':"Built the periodic table and left gaps for elements nobody had found yet. Every gap was later filled.",
+'Alan Turing':"Helped crack the Nazi Enigma code and founded computer science. He's on the £50 note.",
+'Florence Nightingale':"Cut hospital death rates dramatically and was also a pioneer of statistical charts."};
 
 const TABLEPOOL=[...new Set([...mysteryEls,...CORE_EL])];
 const pool=m=>m==='globe'?countries:m==='lives'?people:m==='table'?(today>=NEWDAY?TABLEPOOL:mysteryEls):m==='melody'?melodies:chron;
@@ -1774,7 +1910,7 @@ function finishMap(){const pz=G.pz;let s=pz.won?BASE[pz.guesses.length-1]:Math.r
   if(pz.mode==='globe'||pz.mode==='lives')G.rotT={lat:pz.a.lat,lon:pz.a.lon};save();hud();postMap(pz,s)}
 function renderSide(keepFocus){if(G.pz&&G.pz.mode==='trivia')return renderTrivia();const pz=G.pz,m=pz.mode,a=pz.a,M=MAPS[m],ns=cluesShown();
   let h=`<div class="panel ${pz.purple?'purple':''}"><div class="kicker" style="color:${M.c}">${icon(m,M.c)}${esc(M.label)}${G.run.type==='daily'?` · stop ${G.run.idx+1} of ${G.run.stops.length}`:''}${pz.purple?'<span class="tag">Purple Friday · 5 guesses · slower clues · ×1.2</span>':''}</div>`;
-  if(!pz.done)h+=`<h2>${M.q}</h2>`;
+  if(!pz.done)h+=`<h2>${M.q}</h2>${m==='lives'&&LHOOK[a.n]?`<p class="hook">${esc(LHOOK[a.n])}</p>`:''}`;
   else{const nm=m==='table'?`${a.n} (${a.s})`:a.n;h+=`<div class="reveal"><div class="kicker" style="color:var(--dim)">${pz.won?`Found in ${pz.guesses.length} guess${pz.guesses.length>1?'es':''}`:'Out of guesses. The answer was'}</div><h3>${esc(nm)}</h3><div class="score"><span class="grade">${grade(pz.pts)}</span><span class="pts">+${pz.pts} points</span>${pz.wagerUsed===true?'<span class="wtag">Your "sure" call paid +15</span>':pz.wagerUsed===false?'<span class="wtag" style="color:#d68a6e">Your "sure" call cost 10</span>':''}</div>${revealFacts()}<div class="btns">${nextBtnHtml()}</div></div>`}
   if(m==='melody')h+=`<div class="btns" style="margin-top:10px"><button class="btn play" id="playBtn">${'<svg width="14" height="14" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg>'} Play ${pz.done?'the opening':notesShown()+' notes'}</button></div>`;
   h+=`<ul class="clues">`;pz.clues.forEach((c,i)=>{h+=i<ns?`<li><b>${esc(c[0])}</b>${esc(c[1])}</li>`:`<li class="lock">Clue ${i+1} unlocks with more guesses</li>`});h+=`</ul>`;
@@ -2148,7 +2284,7 @@ const skillCol=p=>p>=90?'#8cc4b2':p>=70?'#d4ae6a':p>=40?'#d9a46a':'#d6786a';
 function startPin(items,purple){G.pz={mode:'pin',items,i:0,pin:null,revealed:false,done:false,res:[],purple};setVis('globe');G.zoomT=1;const t=items[0];G.rotT={lat:Math.max(-40,Math.min(50,t.lat*.3+15)),lon:t.lon+(Math.random()-.5)*140};renderPin();hud()}
 function renderPin(){const pz=G.pz,t=pz.items[pz.i],M=MAPS.pin,last=pz.res[pz.i];let h=`<div class="panel ${pz.purple?'purple':''}"><div class="kicker" style="color:${M.c}">${icon('pin',M.c)}Pinpoint${G.run.type==='daily'?` · stop ${G.run.idx+1} of ${G.run.stops.length}`:''} · pin ${pz.i+1} of 5${pz.purple?'<span class="tag">Purple Friday · ×1.2</span>':''}</div>`;
   h+=`<div class="pinres">${pz.items.map((_,k)=>{const r=pz.res[k];return`<span class="${k===pz.i&&!r?'cur':''}" style="${r?`background:${skillCol(r.p)}`:''}"></span>`}).join('')}</div>`;
-  if(!pz.done){h+=`<h2 style="margin-top:12px">${esc(t.prompt)}</h2><p class="small" style="margin-top:0">${esc(t.hint)}</p>`;
+  if(!pz.done){h+=`<h2 style="margin-top:12px">${esc(t.prompt)}</h2><p class="small" style="margin-top:0">${esc(t.hint)}</p>${t.hook&&!pz.revealed?`<p class="hook">${esc(t.hook)}</p>`:''}`;
     if(!pz.revealed)h+=`<p class="small">${pz.pin?'Pin placed. Adjust it by tapping again, or lock it in.':'Spin the globe and tap to drop your pin. Pinch, scroll or use + to zoom in for precision.'}</p><div class="btns"><button class="btn go" id="pinLock" ${pz.pin?'':'disabled'}>Lock in pin</button></div>`;
     else{const [vw,vc]=pinVerdict(last.d),ca=countryAt(last.pin.lat,last.pin.lon),ct=countryAt(t.lat,t.lon);h+=`<div class="verdict" style="color:${vc}">${vw}</div>${ca&&ct&&ca!==ct?`<p class="small" style="margin:0">Your pin landed in ${esc(ca)}.</p>`:ca&&ca===ct?`<p class="small" style="margin:0">Right country: ${esc(ca)}.</p>`:''}`}if(pz.revealed&&!pz.done)h+=`<div class="qres"><b>+${last.p}</b><span>${fmtD(last.d)} away</span><span class="grade" style="font-size:26px">${grade(last.p)}</span></div><p>${esc(t.fact)}</p><div class="btns"><button class="btn gold" id="pinNext">${pz.i<4?'Next pin':'See round score'}</button></div>`}
   else h+=`<div class="reveal"><div class="kicker" style="color:var(--dim)">Average of five pins${pz.purple?' · ×1.2':''}</div><div class="score" style="margin-top:6px"><span class="grade">${grade(pz.pts)}</span><span class="pts">+${pz.pts} points</span></div>${crowdLine()}${pz.res.map((r,k)=>`<div class="qres" style="margin-top:6px"><span style="color:${skillCol(r.p)}">●</span><span>${esc(pz.items[k].prompt)}: ${fmtD(r.d)}</span><span>${r.p}</span></div>`).join('')}<div class="btns">${nextBtnHtml()}</div></div>`;
@@ -2805,7 +2941,7 @@ function setResults(){const r=G.run,m=r.m,M=MAPS[m],max=r.set.n*100;stopAudio();
   $('setAgain').onclick=()=>{ensureAudio();startPractice(m)};$('setMenu').onclick=()=>{hideScreens();menu()}}
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__cxDebug&&(window.__cx={SCHED,V13:()=>({HARD,people,PINQ,CHT,ELX,CORE_EL,cpct,countries,featOf,countryOf,TRIV,dailyAnswer,chronoSet,pinSet,cluesFor,elements,rngFrom}),G,store,startPractice,startDaily,startStorm,submit,findGuess,lockChrono,forceStormEnd:()=>{S.t=0},LV,liveBegin,onLive});
+window.__cxDebug&&(window.__cx={HOOKS:()=>({L:LHOOK,P:PHOOK}),startMap,SCHED,V13:()=>({HARD,people,PINQ,CHT,ELX,CORE_EL,cpct,countries,featOf,countryOf,TRIV,dailyAnswer,chronoSet,pinSet,cluesFor,elements,rngFrom}),G,store,startPractice,startDaily,startStorm,submit,findGuess,lockChrono,forceStormEnd:()=>{S.t=0},LV,liveBegin,onLive});
 resize();renderLvl();menu();hud();if(LV.auto)liveAuto();else introMaybe();requestAnimationFrame(frame);initNet();
 }
 </script>
